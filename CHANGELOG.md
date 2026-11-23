@@ -1,9 +1,13 @@
-### Change: version 0.1.8 date 2026-11-23
+### Change: version 0.1.9 date 2026-11-23
 
-Fix signup not showing logged-in UI due to double-encoded session cookie.
+Sync local wishlist to DB on login/signup; clear wishlist on logout.
 
-- shopit/app/profile/components/SignUpForm.tsx: set session cookie from res.token (plain string) instead of JSON.stringify({token}); show success message and auto-login user after signup
-- shopit/app/profile/tools/handleSignup.ts: return token from signup response so cookie is set correctly
+- shopit/app/profile/tools/mergeWishlistToDb.ts (NEW): posts each local productId to POST /api/wishlist/add {jwt, productId}; skips failures; token guard.
+- shopit/app/profile/components/SignInForm.tsx: after setUser, dispatch setIsLoggedIn(true) and await mergeWishlistToDb(res.token, localWishlist).
+- shopit/app/profile/components/SignUpForm.tsx: after setUser, dispatch setIsLoggedIn(true) and await mergeWishlistToDb(res.token, localWishlist).
+- shopit/app/profile/page.tsx: handleSessionCheck after setUser, dispatch setIsLoggedIn(true) and await mergeWishlistToDb(res.token, localWishlist).
+- shopit/app/profile/components/ProfileInfo.tsx: logout dispatches clearWishlist (already present).
+- shopit-backend/src/controllers/wishlistController.ts: getWishlist Product.find({ _id: ... }) → Product.find({ id: ... }) because Product model uses `id` field.
 ### Change: version 0.1.7 date 2026-11-20
 ### Commit: version 0.1.8 date 2026-11-23
 

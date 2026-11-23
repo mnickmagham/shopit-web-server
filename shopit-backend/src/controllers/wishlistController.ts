@@ -60,7 +60,7 @@ export const getWishlist = async (req: Request, res: Response) => {
   }
   const productIds = wishlist.products.map((item) => item.productId);
   try {
-    const products = await Product.find({ _id: { $in: productIds } });
+    const products = await Product.find({ id: { $in: productIds } });
     return res.status(200).json(products);
   } catch (error) {
     console.error("getWishlist error:", error);

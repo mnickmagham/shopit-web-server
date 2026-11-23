@@ -9,6 +9,9 @@ import Cookies from "js-cookie";
 import EyeIcon from "@/svg/eye.svg";
 import Image from "next/image";
 import { handleUpdateCart } from "../tools/handleUpdateCart";
+import { setIsLoggedIn } from "@/store/ui";
+import { setWishlist } from "@/store/wishlist";
+import { mergeWishlistToDb } from "../tools/mergeWishlistToDb";
 
 export const SignInForm = () => {
   const [email, setEmail] = useState<string>("");
@@ -18,6 +21,7 @@ export const SignInForm = () => {
   const dispatch = useDispatch();
   const error = useSelector((state: any) => state.ui.error);
   const cart = useSelector((state: any) => state.user.cart);
+  const localWishlist = useSelector((state: any) => state.wishlist.wishlist);
   const handleLogin = async () => {
     setIsLoading(true);
     const oldCart = cart;
@@ -30,6 +34,8 @@ export const SignInForm = () => {
     Cookies.set("session", res.token, { expires: 24 });
     dispatch(setError(""));
     dispatch(setUser(res));
+    dispatch(setIsLoggedIn(true));
+    await mergeWishlistToDb(res.token, localWishlist);
     const newCart: {
       _id: string;
       productId: string;

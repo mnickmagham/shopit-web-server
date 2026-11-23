@@ -2,6 +2,7 @@ import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
 import Route from "@/components/Route";
 import { clearUser } from "@/store/user";
+import { clearWishlist } from "@/store/wishlist";
 import Cookies from "js-cookie";
 import { useDispatch, useSelector } from "react-redux";
 export const ProfileInfo = () => {
@@ -47,6 +48,7 @@ export const ProfileInfo = () => {
               className="border-b border-[#d1d1d1] px-4 py-2 text-start"
               onClick={() => {
                 dispatch(clearUser());
+                dispatch(clearWishlist());
                 Cookies.remove("session");
               }}
             >

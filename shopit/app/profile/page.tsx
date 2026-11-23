@@ -12,9 +12,13 @@ import { useEffect } from "react";
 import { handleSession } from "./tools/handleSession";
 import { clearUser } from "@/store/user";
 import { setUser } from "@/store/user";
+import { setIsLoggedIn } from "@/store/ui";
+import { setWishlist } from "@/store/wishlist";
+import { mergeWishlistToDb } from "./tools/mergeWishlistToDb";
 export default function Profile() {
   const dispatch = useDispatch();
   const session = Cookies.get("session");
+  const localWishlist = useSelector((state: any) => state.wishlist.wishlist);
 
   const handleSessionCheck = async (token: string) => {
     const res: any = await handleSession(token);
@@ -24,7 +28,10 @@ export default function Profile() {
     }
     dispatch(setUser(res));
     Cookies.set("session", res.token);
+    dispatch(setIsLoggedIn(true));
+    await mergeWishlistToDb(res.token, localWishlist);
   };
+
   useEffect(() => {
     (async () => {
       if (session && session !== "undefined") {

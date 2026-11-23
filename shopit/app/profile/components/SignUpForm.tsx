@@ -9,6 +9,8 @@ import { setUser } from "@/store/user";
 import Cookies from "js-cookie";
 import EyeIcon from "@/svg/eye.svg";
 import Image from "next/image";
+import { setWishlist } from "@/store/wishlist";
+import { mergeWishlistToDb } from "../tools/mergeWishlistToDb";
 export const SignUpForm = () => {
   const [email, setEmail] = useState<string>("");
   const [password, setPassword] = useState<string>("");
@@ -17,20 +19,23 @@ export const SignUpForm = () => {
   const dispatch = useDispatch();
   const success = useSelector((state: any) => state.ui.success);
   const error = useSelector((state: any) => state.ui.error);
+  const localWishlist = useSelector((state: any) => state.wishlist.wishlist);
 
   const handleSignUp = async () => {
-      setIsLoading(true);
-      const res: any = await handleSignup(email, password);
-      if (res.error) {
-        dispatch(setError(res.error));
-        setIsLoading(false);
-        return;
-      }
-      Cookies.set("session", res.token, { expires: 24 });
-      dispatch(setSuccess("کاربر با موفقیت ایجاد شد"));
-      dispatch(setError(""));
-      dispatch(setUser(res));
+    setIsLoading(true);
+    const res: any = await handleSignup(email, password);
+    if (res.error) {
+      dispatch(setError(res.error));
       setIsLoading(false);
+      return;
+    }
+    Cookies.set("session", res.token, { expires: 24 });
+    dispatch(setSuccess("کاربر با موفقیت ایجاد شد"));
+    dispatch(setError(""));
+    dispatch(setUser(res));
+    dispatch(setIsLoggedIn(true));
+    await mergeWishlistToDb(res.token, localWishlist);
+    setIsLoading(false);
   };
 
   return (
