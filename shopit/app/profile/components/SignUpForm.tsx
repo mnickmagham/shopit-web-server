@@ -9,6 +9,7 @@ import { setUser } from "@/store/user";
 import Cookies from "js-cookie";
 import EyeIcon from "@/svg/eye.svg";
 import Image from "next/image";
+import LoadingSvg from "@/svg/loading.svg";
 import { setWishlist } from "@/store/wishlist";
 import { mergeWishlistToDb } from "../tools/mergeWishlistToDb";
 export const SignUpForm = () => {
@@ -16,6 +17,7 @@ export const SignUpForm = () => {
   const [password, setPassword] = useState<string>("");
   const [showPassword, setShowPassword] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [showLoader, setShowLoader] = useState<boolean>(false);
   const dispatch = useDispatch();
   const success = useSelector((state: any) => state.ui.success);
   const error = useSelector((state: any) => state.ui.error);
@@ -32,6 +34,11 @@ export const SignUpForm = () => {
     Cookies.set("session", res.token, { expires: 24 });
     dispatch(setSuccess("کاربر با موفقیت ایجاد شد"));
     dispatch(setError(""));
+    setIsLoading(false);
+    setShowLoader(true);
+    const { promise, resolve } = Promise.withResolvers<void>();
+    setTimeout(resolve, 2000);
+    await promise;
     dispatch(setUser(res));
     dispatch(setIsLoggedIn(true));
     await mergeWishlistToDb(res.token, localWishlist);
@@ -64,9 +71,22 @@ export const SignUpForm = () => {
             onClick={() => setShowPassword(!showPassword)}
           >
             <Image src={EyeIcon} alt="eye" />
-          </div>
         </div>
-        {success && <div className="text-green-500">{success}</div>}
+</div>
+        {success && (
+          <div className="text-green-500 flex items-center gap-2">
+            {success}
+            {showLoader && (
+              <Image
+                src={LoadingSvg}
+                alt="loading"
+                width="20"
+                height="20"
+                style={{ animation: "spin 1s linear infinite" }}
+              />
+            )}
+          </div>
+        )}
         {error && <div className="text-red-500">{error}</div>}
       </div>
       <div className="font-semibold text-gray-400 mb-10">

@@ -1,14 +1,16 @@
-### Change: version 0.1.9 date 2026-11-23
+### Change: version 0.1.10 date 2026-11-23
+
+Signup flow: show green success message with 2s loading animation, then redirect to profile.
+
+- shopit/app/profile/components/SignUpForm.tsx: after successful signup, show success message + loading spinner for 2s, then set user, login, and redirect.
+- shopit/svg/loading.svg (NEW): green rotating arc spinner SVG.
+
+### Commit: version 0.1.9 date 2026-11-23
 
 Sync local wishlist to DB on login/signup; clear wishlist on logout.
 
-- shopit/app/profile/tools/mergeWishlistToDb.ts (NEW): posts each local productId to POST /api/wishlist/add {jwt, productId}; skips failures; token guard.
-- shopit/app/profile/components/SignInForm.tsx: after setUser, dispatch setIsLoggedIn(true) and await mergeWishlistToDb(res.token, localWishlist).
-- shopit/app/profile/components/SignUpForm.tsx: after setUser, dispatch setIsLoggedIn(true) and await mergeWishlistToDb(res.token, localWishlist).
-- shopit/app/profile/page.tsx: handleSessionCheck after setUser, dispatch setIsLoggedIn(true) and await mergeWishlistToDb(res.token, localWishlist).
-- shopit/app/profile/components/ProfileInfo.tsx: logout dispatches clearWishlist (already present).
-- shopit-backend/src/controllers/wishlistController.ts: getWishlist Product.find({ _id: ... }) → Product.find({ id: ... }) because Product model uses `id` field.
 ### Change: version 0.1.7 date 2026-11-20
+### Commit: version 0.1.8 date 2026-11-23
 ### Commit: version 0.1.8 date 2026-11-23
 
 Fix signup not showing logged-in UI: session cookie set from plain res.token string instead of JSON-wrapped object, success message shown, and user auto-logged in after signup.
