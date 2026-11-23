@@ -27,7 +27,6 @@ export const handleSignup = async (email: string, password: string) => {
       email,
       password,
     });
-
     const data = await res.data;
 
     if (res.status === 200) {

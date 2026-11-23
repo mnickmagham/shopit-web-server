@@ -19,19 +19,18 @@ export const SignUpForm = () => {
   const error = useSelector((state: any) => state.ui.error);
 
   const handleSignUp = async () => {
-    setIsLoading(true);
-    const res: any = await handleSignup(email, password);
-    if (res.error) {
-      dispatch(setError(res.error));
+      setIsLoading(true);
+      const res: any = await handleSignup(email, password);
+      if (res.error) {
+        dispatch(setError(res.error));
+        setIsLoading(false);
+        return;
+      }
+      Cookies.set("session", res.token, { expires: 24 });
+      dispatch(setSuccess("کاربر با موفقیت ایجاد شد"));
+      dispatch(setError(""));
+      dispatch(setUser(res));
       setIsLoading(false);
-      return;
-    }
-    console.log(res);
-    Cookies.set("session", JSON.stringify({ token: res.token }));
-    dispatch(setSuccess("کاربر با موفقیت ایجاد شد"));
-    dispatch(setIsLoggedIn(true));
-    dispatch(setError(""));
-    dispatch(setUser(res));
   };
 
   return (

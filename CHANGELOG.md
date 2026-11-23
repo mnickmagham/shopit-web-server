@@ -1,4 +1,13 @@
+### Change: version 0.1.8 date 2026-11-23
+
+Fix signup not showing logged-in UI due to double-encoded session cookie.
+
+- shopit/app/profile/components/SignUpForm.tsx: set session cookie from res.token (plain string) instead of JSON.stringify({token}); show success message and auto-login user after signup
+- shopit/app/profile/tools/handleSignup.ts: return token from signup response so cookie is set correctly
 ### Change: version 0.1.7 date 2026-11-20
+### Commit: version 0.1.8 date 2026-11-23
+
+Fix signup not showing logged-in UI: session cookie set from plain res.token string instead of JSON-wrapped object, success message shown, and user auto-logged in after signup.
 
 Category-related product pictures: replace random picsum.photos seeds with per-category themed seeds so each product renders an image related to its category.
 
