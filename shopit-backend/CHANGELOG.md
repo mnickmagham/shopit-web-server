@@ -1,13 +1,15 @@
-### Change: version 0.1.9 date 2026-11-23
+### Change: version 0.1.10 date 2026-11-26
 
-Fix reliability and validation issues reported in backend review.
+Backend review fixes and complete products API test coverage.
 
-- config/db.ts: connectDB() now throws instead of process.exit(1) so serverless can respond 503
-- models/Wishlist.ts: added unique index on userId to prevent duplicate wishlists
-- controllers/cartUpdate.ts: reject quantity < 0 with 400; validate newCart items (productId + quantity >= 0)
-- Tests: db.connectDB throws (not exits), Wishlist unique index, cartUpdate negative quantity, newCart item validation — 43 tests passing
+- controllers/wishlistController.ts: getWishlist queries Product by _id to match the frontend contract (product links use product._id)
+- controllers/__tests__/wishlistController.test.ts: align Product mock field to query._id.$in
+- controllers/__tests__/productsController.test.ts: NEW — getProducts, getProductById, getProductsByIds coverage (defaults, pagination, category, search, 405, 500)
+- Tests: 57 passing across 9 suites; tsc --noEmit clean
 
+### Commit: version 0.1.10 date 2026-11-26
 
+Fix wishlist get query and add products API tests; 57 tests passing.
 ### Change: version 0.1.8 date 2026-11-22
 
 Auth hardening and test coverage for the ShopIt backend.

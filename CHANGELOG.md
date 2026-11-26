@@ -1,10 +1,15 @@
-### Change: version 0.1.10 date 2026-11-23
+### Change: version 0.1.11 date 2026-11-26
 
-Signup flow: show green success message with 2s loading animation, then redirect to profile.
+Backend review and contract fixes; full API test coverage.
 
-- shopit/app/profile/components/SignUpForm.tsx: after successful signup, show success message + loading spinner for 2s, then set user, login, and redirect.
-- shopit/svg/loading.svg (NEW): green rotating arc spinner SVG.
+- shopit-backend/src/controllers/wishlistController.ts: getWishlist now queries products by _id instead of id so the wishlist page returns products the frontend links to
+- shopit-backend/src/controllers/__tests__/wishlistController.test.ts: align Product mock to read query._id.$in
+- shopit-backend/src/controllers/__tests__/productsController.test.ts: NEW — full coverage for getProducts, getProductById, getProductsByIds (defaults, pagination, category, search, 405, 500)
+- Tests: 57 passing across 9 suites; tsc --noEmit clean
 
+### Commit: version 0.1.11 date 2026-11-26
+
+Backend review: fix wishlist get query (_id vs id) and add full products API test coverage (57 tests passing).
 ### Commit: version 0.1.9 date 2026-11-23
 
 Sync local wishlist to DB on login/signup; clear wishlist on logout.
