@@ -4,66 +4,79 @@ import Route from "@/components/Route";
 import { clearUser } from "@/store/user";
 import { clearWishlist } from "@/store/wishlist";
 import Cookies from "js-cookie";
+import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { AccountInfoPanel, OrdersPanel } from "./DashboardPanels";
+import { Avatar } from "./Avatar";
+import { mockOrders } from "../tools/dashboardData";
+
+type Panel = "dashboard" | "orders" | "account";
+
 export const ProfileInfo = () => {
   const dispatch = useDispatch();
-  const user = useSelector((state: any) => state.user);
+  const user = useSelector((state: { user: any }) => state.user);
+  const [panel, setPanel] = useState<Panel>("dashboard");
+
+  const logout = () => {
+    dispatch(clearUser());
+    dispatch(clearWishlist());
+    Cookies.remove("session");
+  };
+
+  const menuButton = (id: Panel, label: string) => (
+    <button
+      className={`border-b border-[#d1d1d1] px-4 py-2 text-start text-[#222] hover:bg-[#f0f0f0] transition-colors ${
+        panel === id ? "bg-[#fcb800] font-bold" : ""
+      }`}
+      onClick={() => setPanel(id)}
+    >
+      {label}
+    </button>
+  );
+
+  const displayName = user.moreInfo?.name || user.name || user.email;
+
   return (
-    <div className="bg-[#fff] ">
+    <div className="bg-[#fff] font-yekan">
       <Navbar />
       <Route />
       <div
-        className=" flex w-full sm:w-4/5 mx-auto p-10 text-black mb-20 flex-col items-center "
+        className="flex w-full sm:w-4/5 mx-auto p-10 text-[#111] mb-20 flex-col items-center"
         dir="rtl"
       >
         <div className="w-full">
-          <div className="flex gap-4 mb-10">
-            <div className="bg-gray-400 w-fit rounded-full p-2 items-center flex">
-              photo
-            </div>
-            <div className="flex flex-col gap-2">
-              <div className="font-bold text-lg">سلام!!!</div>
-              <div className="text-sm">{user.email}</div>
+          <div className="flex items-center gap-6 mb-10">
+            <Avatar />
+            <div className="flex flex-col gap-1">
+              <div className="font-bold text-lg text-[#111]">
+                سلام {displayName}!
+              </div>
             </div>
           </div>
         </div>
-        <div className="w-full p-4 flex flex-col md:flex-row gap-y-8 font-semibold text-gray-400 gap-20">
-          <div className="flex flex-col gap-y-2 font-bold text-sm bg-[#f6f6f6] border border-[#d1d1d1] rounded-md w-full sm:max-w-[300px]">
-            <button className="border-b border-[#d1d1d1] bg-[#fcb800] px-4 py-2 text-start">
-              پیشخوان
-            </button>
-            <button className="border-b text-start border-[#d1d1d1] px-4 py-2">
-              سفارش ها
-            </button>
-            <button className="border-b text-start border-[#d1d1d1] px-4 py-2">
-              دانلود ها
-            </button>
-            <button className="border-b text-start border-[#d1d1d1] px-4 py-2">
-              آدرس
-            </button>
-            <button className="border-b text-start border-[#d1d1d1] px-4 py-2">
-              جزئیات حساب
-            </button>
+        <div className="w-full p-4 flex flex-col md:flex-row gap-y-8 font-semibold text-[#222] gap-20">
+          <div className="flex flex-col font-bold text-sm bg-[#f6f6f6] border border-[#d1d1d1] rounded-md w-full sm:max-w-[300px] h-fit overflow-hidden">
+            {menuButton("dashboard", "پیشخوان")}
+            {menuButton("orders", "سفارش ها")}
+            {menuButton("account", "جزئیات حساب")}
             <button
-              className="border-b border-[#d1d1d1] px-4 py-2 text-start"
-              onClick={() => {
-                dispatch(clearUser());
-                dispatch(clearWishlist());
-                Cookies.remove("session");
-              }}
+              className="border-b border-[#d1d1d1] px-4 py-2 text-start text-[#222] hover:bg-[#f0f0f0] transition-colors"
+              onClick={logout}
             >
               خروج
             </button>
           </div>
-          <div>
-            <div>
-              سلام {user.name} ({user.email} نیستید؟ خارج شوید)
-            </div>
-            <div>
-              از طریق پیشخوان حساب کاربری‌تان، می‌توانید سفارش‌های اخیرتان را
-              مشاهده، آدرس‌های حمل و نقل و صورتحساب‌تان را مدیریت و جزییات حساب
-              کاربری و کلمه عبور خود را ویرایش کنید.
-            </div>
+          <div className="flex-1 text-[#222]">
+            {panel === "dashboard" && <Dashboard />}
+            {panel === "orders" && (
+              <div className="flex flex-col gap-4">
+                <OrdersPanel />
+                <div className="text-sm text-[#555]">
+                  مجموع {mockOrders.length} سفارش
+                </div>
+              </div>
+            )}
+            {panel === "account" && <AccountInfoPanel email={user.email} />}
           </div>
         </div>
       </div>
@@ -71,3 +84,12 @@ export const ProfileInfo = () => {
     </div>
   );
 };
+
+const Dashboard = () => (
+  <div className="flex flex-col gap-4">
+    <div className="text-sm leading-7 text-[#222]">
+      از طریق پیشخوان حساب کاربری‌تان، می‌توانید سفارش‌های اخیرتان را مشاهده،
+      جزئیات حساب کاربری و کلمه عبور خود را ویرایش کنید.
+    </div>
+  </div>
+);

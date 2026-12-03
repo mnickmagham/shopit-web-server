@@ -2,6 +2,12 @@
 @tailwind components;
 @tailwind utilities;
 
+@font-face {
+  font-family: "Yekan";
+  src: url("/fonts/Yekan.ttf") format("truetype");
+  font-display: swap;
+}
+
 :root {
   --background: #ffffff;
   --foreground: #171717;
@@ -14,8 +20,12 @@
   }
 }
 
+.font-yekan {
+  font-family: "Yekan", "Tahoma", sans-serif;
+}
+
 body {
   color: var(--foreground);
   background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: "Yekan", "Tahoma", Arial, Helvetica, sans-serif;
 }
