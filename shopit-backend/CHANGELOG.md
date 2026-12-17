@@ -1,3 +1,39 @@
+### Commit: version 0.1.13 date 2026/12/18
+
+Add the admin auth namespace (per-login in-memory signing keys, separate from user auth) with sign-in/session/sign-out endpoints, boot guards, and full test coverage; 92 tests passing.
+
+### Change: version 0.1.13 date 2026/12/18
+
+Audit fixes: server-side admin sign-out, boot guard on ADMIN_JWT_EXPIRES_IN.
+
+- middleware/adminAuth.ts: NEW revokeAdminToken(kid) — destroys a session key so a signed-out token stops verifying server-side; deleting the client cookie alone left the token usable by anyone who copied it
+- middleware/adminAuth.ts: NEW getAdminKid(token) — reads the kid off an already-verified token without re-verifying, for the sign-out controller
+- controllers/adminController.ts: NEW adminSignoutController — mounted at POST /api/admin/signout behind requireAdmin; revokes the caller's session key, reports success even for a malformed token (the client clears its cookie regardless)
+- server.ts: mounts the signout route
+- middleware/adminAuth.ts: assertAdminConfig now rejects an ADMIN_JWT_EXPIRES_IN spelling tokenLifetimeMs cannot parse (e.g. "30m", "7 days") — previously jwt.sign honoured it while the key store fell back to 18h, minting keys that expire before their own tokens ("7d" is valid and unaffected)
+- Tests: +10 (revoke x2, boot guard x2, getAdminKid x2, signout controller x4); 92 passing across 11 suites, tsc --noEmit clean
+
+### Change: version 0.1.12 date 2026/12/07
+
+Audit and repair of the admin auth flow: broken test, frozen config constant, unfaithful jwt mock, stale docs.
+
+- middleware/__tests__/adminAuth.test.ts: the "admin claim absent" test was syntax-broken (a duplicated `requireAdmin` block outside any `it`), so the whole suite failed to compile; rewritten so the token matches a STORED key and only the `admin !== true` check rejects it
+- verifyMock now resolves by (token, key) pair instead of key alone — the key-only lookup let a claim-carrying sibling token mask a claim-less one, i.e. the mock was more permissive than the real library
+- middleware/adminAuth.ts: TOKEN_LIFETIME was captured at module load, so an ADMIN_JWT_EXPIRES_IN override after import was invisible (dead config + untestable); read at call time now
+- .env.example / .env / server.ts comments: ADMIN_JWT_SECRET was still documented as required, but no code reads it (each login mints a random in-memory key); removed from both files and all comments
+- Live verification: signin 200, session restore 200, forged token (admin claim, no kid) 401, tampered signature 401, user-namespace token 401, restart invalidates every outstanding token, MAX_SESSION_KEYS=16 keeps the newest and evicts the oldest
+- Tests: 82 passing across 11 suites, tsc --noEmit clean
+
+### Change: version 0.1.11 date 2026/12/04
+
+Add a separate admin auth namespace for the /panel surface, leaving the user auth flow untouched.
+
+- middleware/adminAuth.ts: NEW — assertAdminConfig() (boot check: ADMIN_USERNAME/ADMIN_PASSWORD must be set and ADMIN_JWT_SECRET must differ from JWT_SECRET, otherwise admin tokens would verify as user sessions), verifyAdminCredentials() (bcrypt against a hash cached at first use, never per-request), issueAdminToken(), requireAdmin() and adminUser() verifying req.body.adminToken
+- controllers/adminController.ts: NEW — POST /api/admin/signin and POST /api/admin/session with an `adminSignin:<ip>` rate-limit key separate from the user `signin:<ip>` bucket
+- server.ts: mounts the two admin routes behind requireAdmin only (never behind requireAuth)
+- .env.example: NEW — backend previously had no example file; documents ADMIN_USERNAME, ADMIN_PASSWORD, ADMIN_JWT_SECRET, ADMIN_JWT_EXPIRES_IN
+- Tests: middleware/__tests__/adminAuth.test.ts + controllers/__tests__/adminController.test.ts NEW — wrong password, unknown username (same message, same work), cached hash, user-signed token rejected with 401, ADMIN_JWT_SECRET === JWT_SECRET guard; 79 tests passing across 11 suites, tsc --noEmit clean
+
 ### Change: version 0.1.10 date 2026-11-26
 
 Backend review fixes and complete products API test coverage.

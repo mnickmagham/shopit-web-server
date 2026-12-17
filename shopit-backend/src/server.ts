@@ -17,6 +17,11 @@ import {
   UpdateWishlistAfterLogin,
 } from "./controllers/wishlistController";
 import { requireAuth } from "./middleware/auth";
+import { requireAdmin, assertAdminConfig } from "./middleware/adminAuth";
+import adminSigninController, {
+  adminSessionController,
+  adminSignoutController,
+} from "./controllers/adminController";
 
 dotenv.config();
 
@@ -32,6 +37,11 @@ app.use(
 );
 
 app.use(express.json()); // Parse incoming JSON requests
+
+// Admin namespace check, before any route is defined: ADMIN_USERNAME and
+// ADMIN_PASSWORD must exist and the password must be long enough. Throws at
+// startup -- a boot crash beats a silent privilege escalation path.
+assertAdminConfig();
 
 // Connect to MongoDB
 connectDB();
@@ -53,7 +63,12 @@ app.post("/api/wishlist/get", requireAuth, getWishlist);
 app.post("/api/wishlist/clear", requireAuth, clearWishlist);
 app.post("/api/cart/new", requireAuth, newCart);
 app.post("/api/wishlist/update", requireAuth, UpdateWishlistAfterLogin);
-
+// Admin routes. requireAdmin verifies req.body.adminToken against the
+// in-memory per-login signing key, never a user secret. Deliberately NOT
+// behind requireAuth: user session tokens carry no admin meaning here.
+app.post("/api/admin/signin", adminSigninController);
+app.post("/api/admin/session", requireAdmin, adminSessionController);
+app.post("/api/admin/signout", requireAdmin, adminSignoutController);
 app.listen(5000, () => {
   console.log("Server is running on port 5000");
 });

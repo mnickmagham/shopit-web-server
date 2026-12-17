@@ -1,3 +1,33 @@
+### Commit: version 0.1.17 date 2026/12/18
+
+Add the /panel admin surface (signin form, cookie session, server-side sign-out) with session restore that survives network errors.
+
+### Change: version 0.1.17 date 2026/12/18
+
+Admin sign-out now revokes server-side; session restore survives network blips.
+
+- lib/adminSession.ts: NEW handleAdminSignout — calls POST /api/admin/signout so the token's session key is destroyed server-side, then clears the cookie whatever the server answers (a dead network must not leave a "logged in" panel)
+- lib/adminSession.ts: handleAdminSession no longer clears the cookie on every error — only a server 401 means "session-expired"; network failures and 5xx now return "connection-error" and keep the cookie so a reload retries instead of forcing a fresh login
+- app/panel/page.tsx: signOut awaits handleAdminSignout instead of only clearing the cookie
+- tsc --noEmit clean
+
+### Change: version 0.1.16 date 2026/12/07
+
+Audit fixes on the /panel admin session.
+
+- lib/adminSession.ts: the cookie expired in 12h while the token lives 18h, so the cookie evicted a token the server still accepted and forced a re-login for no server-side reason; cookie lifetime raised to 24h so the token is always the shorter party (signin and session-restore both)
+- app/panel/page.tsx: comment claimed tokens are signed with ADMIN_JWT_SECRET, which no longer exists; corrected to describe the random per-login in-memory key
+- tsc --noEmit clean
+
+### Change: version 0.1.15 date 2026/12/04
+
+Add the /panel admin surface with its own signin flow, with mock content until admin APIs exist.
+
+- app/panel/page.tsx: rewritten from the stub — restores the admin session on mount, shows the signin form when there is no admin token, shows the mock body (stats + last orders) when authenticated; sign-out clears only the admin cookie
+- components/AdminSignIn.tsx: NEW — username/password form in the storefront's design language; never dispatches setUser, so an admin session cannot land in customer Redux state
+- lib/adminSession.ts: NEW — cookie `admin_session` (deliberately not HttpOnly, like the customer `session` cookie, because the client must read it to send in the request body), handleAdminSignin, handleAdminSession
+- Security boundary is the server secret, not the route: every admin call carries a token signed with ADMIN_JWT_SECRET, which the customer JWT secret cannot produce. Errors are read from ui.error for consistency with the storefront forms
+
 ### Commit: version 0.1.14 date 2026-12-04
 
 Complete profile page (avatar upload, orders/account panels, Yekan font, blackish text), fix menu spacing, default avatar import, RTL inputs and duplicate email; replace anonymous Docker volumes with named volumes so frontend hot reload serves fresh chunks.
