@@ -1,0 +1,2 @@
+~/Desktop/shopit-web+server/shopit
+~/Desktop/shopit-web+server/shopit-backend
