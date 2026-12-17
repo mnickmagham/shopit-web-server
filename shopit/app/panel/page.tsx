@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { AdminSignIn } from "@/components/AdminSignIn";
 import { handleAdminSession, handleAdminSignout } from "@/lib/adminSession";
+import { SalesPane, EmptyPane } from "./components/PanelPanes";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 
@@ -13,9 +14,20 @@ import Footer from "@/components/Footer";
 // panel body.
 // No customer state is read here on purpose — Redux holds no admin concept,
 // so admin data can never leak into the storefront user state.
+
+const TABS = [
+  { key: "sales", label: "فروش" },
+  { key: "inventory", label: "موجودی" },
+  { key: "tickets", label: "تیکت‌ها" },
+  { key: "calendar", label: "تقویم" },
+] as const;
+
+type TabKey = (typeof TABS)[number]["key"];
+
 export default function Panel() {
   const [checking, setChecking] = useState(true);
   const [admin, setAdmin] = useState<string | null>(null);
+  const [tab, setTab] = useState<TabKey>("sales");
 
   useEffect(() => {
     (async () => {
@@ -61,71 +73,73 @@ export default function Panel() {
   }
 
   return (
-    <div className="bg-[#f1f1f1] min-h-screen">
+    <div dir="rtl" className="bg-[#f1f1f1] min-h-screen">
       <Navbar />
-      <div className="flex flex-col max-w-[850px] mx-auto p-10 text-black" dir="rtl">
-        <div className="flex items-center justify-between mb-10">
-          <div className="font-bold text-lg">پنل مدیریت</div>
-          <div className="text-sm text-[#555]">کاربر: {admin}</div>
-          <button
-            className="text-sm text-red-600 font-semibold"
-            onClick={signOut}
+      <div className="max-w-[850px] mx-auto px-4 sm:px-6 pt-8 pb-16">
+        {/* The island: the one distinctive element of the admin surface —
+            dark chrome (same family as the signin card) floating over the
+            light page, holding the brand, the tabs and the way out. */}
+        <div className="bg-[#16181d] rounded-[28px] shadow-lg px-5 py-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+          <div className="text-white font-bold whitespace-nowrap">
+            پنل مدیریت
+          </div>
+          <nav
+            aria-label="بخش‌های پنل"
+            className="flex items-center gap-1 overflow-x-auto"
           >
-            خروج
-          </button>
-        </div>
-
-        {/* Mock body: proves the admin session works before any admin API
-            exists. Replace with real admin tools as they are built. */}
-        <div className="bg-white border border-[#d1d1d1] rounded-md p-8 mb-8">
-          <div className="font-semibold mb-4">وضعیت سامانه</div>
-          <div className="flex gap-8">
-            <div className="text-center">
-              <div className="text-3xl font-bold text-[#fcb800]">
-                {mockStats.orders}
-              </div>
-              <div className="text-sm text-[#555]">سفارش</div>
-            </div>
-            <div className="text-center">
-              <div className="text-3xl font-bold text-[#fcb800]">
-                {mockStats.products}
-              </div>
-              <div className="text-sm text-[#555]">محصول</div>
-            </div>
-            <div className="text-center">
-              <div className="text-3xl font-bold text-[#fcb800]">
-                {mockStats.users}
-              </div>
-              <div className="text-sm text-[#555]">کاربر</div>
-            </div>
+            {TABS.map(({ key, label }) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setTab(key)}
+                aria-current={tab === key ? "page" : undefined}
+                className={`px-4 py-1.5 rounded-full text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#fcb800]/60 ${
+                  tab === key
+                    ? "bg-[#fcb800] text-[#16181d]"
+                    : "text-[#aab0ba] hover:text-white"
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </nav>
+          <div className="ms-auto flex items-center gap-3">
+            <span className="hidden sm:block text-[13px] text-[#8b8f98] whitespace-nowrap">
+              {admin}
+            </span>
+            <button
+              type="button"
+              onClick={signOut}
+              className="px-1 rounded text-[13px] font-semibold text-[#ff9b9b] hover:text-white transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#fcb800]/60"
+            >
+              خروج
+            </button>
           </div>
         </div>
 
-        <div className="bg-white border border-[#d1d1d1] rounded-md p-8">
-          <div className="font-semibold mb-4">آخرین سفارش ها</div>
-          <ul className="flex flex-col gap-3">
-            {mockOrders.map((order) => (
-              <li
-                key={order.id}
-                className="flex justify-between border-b border-[#eee] pb-2 text-sm"
-              >
-                <span>#{order.id}</span>
-                <span className="text-[#555]">{order.customer}</span>
-                <span className="font-semibold">{order.total}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
+        <main role="tabpanel" className="mt-6">
+          {tab === "sales" && <SalesPane />}
+          {tab === "inventory" && (
+            <EmptyPane
+              title="موجودی"
+              text="موجودی کالاها و وضعیت انبار به‌زودی این‌جا نمایش داده می‌شود."
+            />
+          )}
+          {tab === "tickets" && (
+            <EmptyPane
+              title="تیکت‌ها"
+              text="تیکت‌های پشتیبانی کاربران به‌زودی این‌جا مدیریت می‌شوند."
+            />
+          )}
+          {tab === "calendar" && (
+            <EmptyPane
+              title="تقویم"
+              text="تقویم سفارش‌ها و رویدادها به‌زودی این‌جا نمایش داده می‌شود."
+            />
+          )}
+        </main>
       </div>
       <Footer />
     </div>
   );
 }
-
-// Mock data — no admin API exists yet. Replace when the endpoints land.
-const mockStats = { orders: 3, products: 120, users: 8 };
-const mockOrders = [
-  { id: "1001", customer: "علی رضایی", total: "۱,۲۰۰,۰۰۰ تومان" },
-  { id: "1002", customer: "سارا محمدی", total: "۸۵۰,۰۰۰ تومان" },
-  { id: "1003", customer: "رضا کریمی", total: "۳,۴۰۰,۰۰۰ تومان" },
-];
