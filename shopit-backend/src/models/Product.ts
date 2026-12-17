@@ -11,6 +11,7 @@ interface IProduct extends Document {
   tags: string[];
   info: { infoTitle: string; info: string }[];
   options: string[];
+  hidden: boolean;
   comments: { comment: string; commentedBy: string; date: string }[];
   scores: number[];
 }
@@ -26,6 +27,10 @@ const productSchema: Schema = new Schema({
   tags: [{ type: String }],
   info: [{ infoTitle: String, info: String }],
   options: [{ type: String }],
+  // hidden is an admin-only flag: the storefront filters it out, the admin
+  // list includes everything. Mongoose strict mode would silently drop it on
+  // update until it lives in the schema.
+  hidden: { type: Boolean, default: false },
   comments: [
     {
       comment: String,

@@ -22,6 +22,12 @@ import adminSigninController, {
   adminSessionController,
   adminSignoutController,
 } from "./controllers/adminController";
+import {
+  listAdminProducts,
+  getAdminCategories,
+  updateAdminProducts,
+  deleteAdminProduct,
+} from "./controllers/adminProductsController";
 
 dotenv.config();
 
@@ -69,6 +75,14 @@ app.post("/api/wishlist/update", requireAuth, UpdateWishlistAfterLogin);
 app.post("/api/admin/signin", adminSigninController);
 app.post("/api/admin/session", requireAdmin, adminSessionController);
 app.post("/api/admin/signout", requireAdmin, adminSignoutController);
+// Admin inventory: list (includes hidden/unavailable), category dropdown,
+// and the staged-edit confirm endpoint. Same requireAdmin gate as auth.
+app.post("/api/admin/products/list", requireAdmin, listAdminProducts);
+app.post("/api/admin/products/categories", requireAdmin, getAdminCategories);
+app.post("/api/admin/products/update", requireAdmin, updateAdminProducts);
+// Hard delete — irreversible, so it stands alone instead of hiding inside
+// the batch update endpoint.
+app.post("/api/admin/products/delete", requireAdmin, deleteAdminProduct);
 app.listen(5000, () => {
   console.log("Server is running on port 5000");
 });

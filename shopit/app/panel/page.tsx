@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { AdminSignIn } from "@/components/AdminSignIn";
 import { handleAdminSession, handleAdminSignout } from "@/lib/adminSession";
 import { SalesPane, EmptyPane } from "./components/PanelPanes";
+import { InventoryPane } from "./components/InventoryPane";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 
@@ -119,12 +120,7 @@ export default function Panel() {
 
         <main role="tabpanel" className="mt-6">
           {tab === "sales" && <SalesPane />}
-          {tab === "inventory" && (
-            <EmptyPane
-              title="موجودی"
-              text="موجودی کالاها و وضعیت انبار به‌زودی این‌جا نمایش داده می‌شود."
-            />
-          )}
+          {tab === "inventory" && <InventoryPane />}
           {tab === "tickets" && (
             <EmptyPane
               title="تیکت‌ها"
