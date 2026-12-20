@@ -130,6 +130,15 @@ export function revokeAdminToken(kid: string): void {
   sessionKeys.delete(kid);
 }
 
+// Narrow read seam for middleware that must verify an admin token without
+// going through requireAdmin (the dual-auth ticket middleware). Returns the
+// key entry or undefined — the key map itself never leaves this module.
+export function getAdminSessionKey(
+  kid: string
+): { key: string; createdAt: number; expiresAt: number } | undefined {
+  return sessionKeys.get(kid);
+}
+
 // Reads the kid off a token WITHOUT verifying it. Only ever called on a token
 // requireAdmin has already verified (sign-out), so no trust is placed in the
 // payload here. Returns undefined for malformed input — callers must treat

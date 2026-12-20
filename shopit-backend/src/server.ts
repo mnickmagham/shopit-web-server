@@ -28,6 +28,15 @@ import {
   updateAdminProducts,
   deleteAdminProduct,
 } from "./controllers/adminProductsController";
+import { requireOneOfAuth } from "./middleware/dualAuth";
+import {
+  createTicket,
+  listTickets,
+  getTicket,
+  sendTicketMessage,
+  markTicketRead,
+  setTicketStatus,
+} from "./controllers/ticketsController";
 
 dotenv.config();
 
@@ -83,6 +92,15 @@ app.post("/api/admin/products/update", requireAdmin, updateAdminProducts);
 // Hard delete — irreversible, so it stands alone instead of hiding inside
 // the batch update endpoint.
 app.post("/api/admin/products/delete", requireAdmin, deleteAdminProduct);
+// Support tickets. requireOneOfAuth accepts EITHER a customer `jwt` or an
+// admin `adminToken` and normalises to req.actor; controllers enforce
+// ownership/role from req.actor, never from the request body.
+app.post("/api/tickets/create", requireOneOfAuth, createTicket);
+app.post("/api/tickets/list", requireOneOfAuth, listTickets);
+app.post("/api/tickets/get", requireOneOfAuth, getTicket);
+app.post("/api/tickets/message", requireOneOfAuth, sendTicketMessage);
+app.post("/api/tickets/read", requireOneOfAuth, markTicketRead);
+app.post("/api/tickets/status", requireOneOfAuth, setTicketStatus);
 app.listen(5000, () => {
   console.log("Server is running on port 5000");
 });

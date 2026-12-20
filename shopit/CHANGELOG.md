@@ -1,3 +1,20 @@
+### Change: version 0.1.18 date 2026/12/20
+
+User-side support tickets: /tickets surface with list, thread view, and new-ticket form; support entry points in the navbar and profile menu.
+
+- svg/support.svg: NEW — headset icon, plain black-fill like the existing icons
+- components/navbar components/SupportBtn.tsx: NEW — links to /tickets; mounted in the shared Navbar so the landing page and every page get the entry point (the navbar also renders on /panel — /tickets is harmless there)
+- app/profile/components/ProfileInfo.tsx: NEW پشتیبانی menu entry between جزئیات حساب and خروج, linking to /tickets
+- app/tickets/page.tsx: NEW — three views over one fetch (list / thread / new-form); signed-out visitors get a sign-in gate linking to /profile; the jwt travels in the request body per the repo convention, never as a header
+- app/tickets/tools/handleCreateTicket.ts + handleTicketRequests.ts: NEW — typed axios calls for create/list/get/message/read; Ticket/TicketMessage types mirror the backend contract; backend errors surfaced verbatim (closed-ticket 409 included)
+- app/tickets/components/TicketList.tsx: NEW — subject, status pill, last-message preview, userUnread badge (adminUnread never shown user-side), fa-IR date formatting
+- app/tickets/components/TicketThread.tsx: NEW — message bubbles, Enter-to-send composer, clears userUnread once on open, closed tickets show a notice instead of the composer; auto-scroll targets the message box (scrollTop), never the document (scrollIntoView dragged the whole page to the bottom on send)
+- app/tickets/components/NewTicketForm.tsx: NEW — subject ≤120 / message ≤2000 with maxLength mirroring backend limits; local error state (a failed create never breaks the page)
+- lib/adminTickets.ts: NEW — admin ticket API calls (list/get/message/read/status) carrying adminToken from the admin cookie; error contract mirrors adminSession.ts (401 → "unauthorized", everything else → "connection"), closed-ticket 409 surfaces the server message verbatim
+- app/panel/components/TicketsPane.tsx: NEW — the تیکت‌ها tab: debounced search (subject/user id), all/open/closed filter, unread-only checkbox, list with unread dot and last-message preview, thread view with composer (Enter-to-send), open/close toggle, adminUnread cleared on open; auto-scroll scoped to the message box (scrollTop, never scrollIntoView)
+- app/panel/page.tsx: the تیکت‌ها tab now renders TicketsPane instead of the EmptyPane placeholder
+- tsc --noEmit clean; RTL Persian throughout, Yekan font inherited
+
 ### Commit: version 0.1.17 date 2026/12/18
 
 Add the /panel admin surface (signin form, cookie session, server-side sign-out) with session restore that survives network errors.

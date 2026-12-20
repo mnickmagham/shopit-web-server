@@ -1,3 +1,14 @@
+### Change: version 0.1.14 date 2026/12/20
+
+Support tickets backend: dual-auth middleware shared by customers and admins, Ticket model, six endpoints, full test coverage — 155 tests passing, tsc clean.
+
+- middleware/dualAuth.ts: NEW requireOneOfAuth — accepts either a customer `jwt` (JWT_SECRET) or an admin `adminToken` (per-login key), normalises to req.actor {role, id, name}; fail-closed 401 when neither verifies; actorOf() accessor mirrors authUser/adminUser
+- middleware/adminAuth.ts: NEW getAdminSessionKey(kid) — narrow read seam into the private per-login key store, so dual-auth verifies admin tokens with the same key material as requireAdmin without exposing the map
+- models/Ticket.ts: NEW — chat thread between one user and the admin team; embedded messages with senderName snapshots (admins have no User doc to join); per-side unread flags for O(1) badge writes; open/closed status
+- controllers/ticketsController.ts: NEW — createTicket/listTickets/getTicket/sendTicketMessage/markTicketRead/setTicketStatus; identity from req.actor only, never the body; foreign tickets 404 (never 403 — no existence oracle); closed tickets reject sends with 409; status changes admin-only (403 for users); subject ≤120 chars, message text ≤2000
+- server.ts: mounts the six POST /api/tickets/{create,list,get,message,read,status} routes behind requireOneOfAuth
+- Tests: +41 (ticketsController 29, dualAuth 8, Ticket schema 4); tickets test mocks jsonwebtoken repo-style (the real module cannot load on this Node version); 155 passing across 15 suites, tsc --noEmit clean
+
 ### Commit: version 0.1.13 date 2026/12/18
 
 Add the admin auth namespace (per-login in-memory signing keys, separate from user auth) with sign-in/session/sign-out endpoints, boot guards, and full test coverage; 92 tests passing.

@@ -4,6 +4,7 @@ import Route from "@/components/Route";
 import { clearUser } from "@/store/user";
 import { clearWishlist } from "@/store/wishlist";
 import Cookies from "js-cookie";
+import Link from "next/link";
 import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { AccountInfoPanel, OrdersPanel } from "./DashboardPanels";
@@ -59,6 +60,12 @@ export const ProfileInfo = () => {
             {menuButton("dashboard", "پیشخوان")}
             {menuButton("orders", "سفارش ها")}
             {menuButton("account", "جزئیات حساب")}
+            <Link
+              href="/tickets"
+              className="border-b border-[#d1d1d1] px-4 py-2 text-start text-[#222] hover:bg-[#f0f0f0] transition-colors block"
+            >
+              پشتیبانی
+            </Link>
             <button
               className="border-b border-[#d1d1d1] px-4 py-2 text-start text-[#222] hover:bg-[#f0f0f0] transition-colors"
               onClick={logout}

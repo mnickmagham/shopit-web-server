@@ -5,6 +5,7 @@ import { AdminSignIn } from "@/components/AdminSignIn";
 import { handleAdminSession, handleAdminSignout } from "@/lib/adminSession";
 import { SalesPane, EmptyPane } from "./components/PanelPanes";
 import { InventoryPane } from "./components/InventoryPane";
+import { TicketsPane } from "./components/TicketsPane";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 
@@ -121,12 +122,7 @@ export default function Panel() {
         <main role="tabpanel" className="mt-6">
           {tab === "sales" && <SalesPane />}
           {tab === "inventory" && <InventoryPane />}
-          {tab === "tickets" && (
-            <EmptyPane
-              title="تیکت‌ها"
-              text="تیکت‌های پشتیبانی کاربران به‌زودی این‌جا مدیریت می‌شوند."
-            />
-          )}
+          {tab === "tickets" && <TicketsPane />}
           {tab === "calendar" && (
             <EmptyPane
               title="تقویم"
