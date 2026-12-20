@@ -1,3 +1,42 @@
+### Change: version 0.1.20 date 2026/12/21
+
+Cart and wishlist UI retouch: the rebuilt pages now wear the tickets-page design language instead of the legacy div-soup.
+
+- app/cart/components/Product.tsx: row layout — 72px thumbnail in a bordered frame, title hover state, unit price under the title, a real pill-style quantity stepper (− value +, bordered segments), line total, delete icon with hover tint
+- app/cart/components/ProductList.tsx: rows inside one white card (#d1d1d1 border, hairline dividers) — the tickets-list idiom
+- app/cart/components/Payment.tsx: summary card — item count, total, final amount in red, sticky on desktop (lg:sticky top-24), honest note that checkout is coming
+- app/cart/components/Loading.tsx: skeleton rows (animate-pulse) shaped like real cart lines instead of one line of text
+- app/cart/components/Empty.tsx: empty state with glyph, copy, and a working link back to the shop
+- app/cart/components/BackToHomeBtn.tsx + RefreshBtn.tsx: buttons unified to the h-11 rounded-md idiom used across the tickets pages
+- app/cart/page.tsx: two-column layout on desktop — rows right, sticky summary left; error state as a card with retry
+- app/wishlist/page.tsx: container rhythm matched to the cart page
+- app/wishlist/components/ProductsList.tsx: rows in one card, skeleton loading, empty state with glyph + link
+- app/wishlist/components/product.tsx: row layout matching the cart rows — thumbnail, availability as a status pill (green/gray, tickets idiom), delete with hover tint
+- app/wishlist/components/Table.tsx: simplified to the page title (the old hidden column header was misaligned decoration)
+- tsc --noEmit clean
+
+### Change: version 0.1.19 date 2026/12/21
+
+Cart and wishlist pages rebuilt on the tickets template; chat colours and wrapping recorded from the previous round.
+
+- app/cart/tools/handleCartRequests.ts: NEW — typed cart API layer ({ error } | typed payload, token in the body per repo convention); CartItem/CartProduct types replace the fictional Item interfaces that typed literal values; MAX_QUANTITY mirrors the server ceiling
+- app/cart/page.tsx: rewritten — identity from state.user.token only; the old page posted { userId, productId } with no jwt to /api/cart (behind requireAuth), so every signed-in mutation died with 401 inside a swallowing catch; real loading/error states (a failed fetch is no longer an empty cart, the spinner no longer sticks); deleted-item races dropped instead of rendering NaN rows
+- app/cart/components/Product.tsx: rewritten — working +/− quantity stepper (calls the same endpoint, parent owns the request), line total, delete, Persian price formatting
+- app/cart/components/Payment.tsx: rewritten — total computed from joined cart lines with a Number.isFinite guard; the dead coupon and checkout buttons are removed (no checkout API exists — a dead button is a lie to the customer); Math.floor(...).toFixed(2) nonsense gone
+- app/cart/components/ProductList.tsx: typed, takes joined { product, quantity } lines
+- app/cart/components/RefreshBtn.tsx: renamed from RefreashBtn.tsx (typo), typed props
+- app/products/[id]/tools/addToCart.ts + components/AddToCartBtn.tsx: the other half of the 401 bug — posts the session jwt now instead of a userId the backend ignores; local-cart branch increments an existing line instead of duplicating it
+- app/wishlist/tools/handleWishlistRequests.ts: NEW — typed wishlist API layer (get/remove/products-by-ids)
+- app/wishlist/page.tsx: rewritten — shell page; loading/error states moved into ProductsList (the old page states were never set)
+- app/wishlist/components/ProductsList.tsx: rewritten — identity from state.user.token (the direct session-cookie read is gone), the raw API result can no longer land in the products array as an error object, working delete with per-row removing state, retry on error
+- app/wishlist/components/product.tsx: the delete button's onClick is no longer commented out — /api/wishlist/remove is wired and tested
+- store/wishlist.ts: type corrected to string[] (the document-array shape was fiction; removeFromWishlist filtered on item._id which never matches a string)
+- app/profile/tools/handleSession.ts, handleUpdateCart.ts: removed console.logs — one printed the session token (a credential) to the browser console
+- app/products/[id]/components/AddToWishlistBtn.tsx: removed debug console.logs
+- Deleted: pages/api/getWishlist.ts (empty stub), app/cart/tools/handleDelete.ts (0-byte file), app/wishlist/tools/handleGetWishList.ts (superseded), app/wishlist/components/LoadingList.tsx (unused)
+- Ticket chat (from the previous round, recorded here): both user and admin chatrooms use the soft pastel pair (user #fff3d1 cream, support #eef2f6 slate) with break-words so long messages wrap
+- tsc --noEmit clean
+
 ### Change: version 0.1.18 date 2026/12/20
 
 User-side support tickets: /tickets surface with list, thread view, and new-ticket form; support entry points in the navbar and profile menu.

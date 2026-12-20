@@ -3,104 +3,178 @@ import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
 import Route from "@/components/Route";
 import { useDispatch, useSelector } from "react-redux";
-import axios from "axios";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { setCart } from "@/store/user";
+import {
+  CartItem,
+  CartProduct,
+  handleGetProductsByIds,
+  handleUpdateCartQuantity,
+} from "./tools/handleCartRequests";
 import ProductList from "./components/ProductList";
 import Payment from "./components/Payment";
-import RefreashBtn from "./components/RefreashBtn";
+import RefreshBtn from "./components/RefreshBtn";
 import BackToHomeBtn from "./components/BackToHomeBtn";
 import Loading from "./components/Loading";
 import Empty from "./components/Empty";
 
+// The cart, rebuilt on the tickets-page template: identity from Redux only
+// (state.user.token), every mutation through one typed tool with an { error }
+// contract, real loading/error states (a failed fetch is no longer an empty
+// cart), and a working quantity stepper. Signed-out visitors keep the local
+// Redux cart and edit it locally — there is no server copy to edit.
+//
+// The old page posted { userId, productId } to /api/cart with no jwt; the
+// route sits behind requireAuth, so every signed-in mutation died with 401
+// and the catch swallowed it. That class of bug is gone: one tool, token in
+// the body, errors surfaced.
+
+interface CartLine {
+  product: CartProduct;
+  quantity: number;
+}
+
 export default function Cart() {
   const dispatch = useDispatch();
-  const cart = useSelector((state: any) => state.user.cart);
-  const userId = useSelector((state: any) => state.user._id);
-  const [products, setProducts] = useState<[]>([]);
-  const [error, setError] = useState("");
+  const cart: CartItem[] = useSelector(
+    (state: { user: { cart: CartItem[] } }) => state.user.cart
+  );
+  const token = useSelector((state: { user: { token: string | null } }) => state.user.token);
+
+  const [items, setItems] = useState<CartLine[]>([]);
   const [loading, setLoading] = useState(true);
-  const handleDelete = async (productId: string) => {
-    try {
-      if (!userId) {
-        dispatch(
-          setCart(cart.filter((item: any) => item.productId !== productId))
-        );
+  const [error, setError] = useState("");
+  const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const [actionError, setActionError] = useState("");
+
+  // Fetch product details for the current cart. Runs on mount and whenever
+  // the cart changes (add/remove elsewhere, or our own mutation syncing
+  // Redux); quantities always come from the cart, prices from the product.
+  const fetchProducts = useCallback(
+    async (currentCart: CartItem[]) => {
+      if (currentCart.length === 0) {
+        setItems([]);
+        setLoading(false);
+        setError("");
         return;
       }
-      const res = await axios.post(
-        `${process.env.NEXT_PUBLIC_BASE_URL}/api/cart`,
-        {
-          userId,
-          productId,
-          quantity: 0,
-        }
+      const res = await handleGetProductsByIds(
+        currentCart.map((item) => item.productId)
       );
-      const data = await res.data;
-      if (res.status === 200) {
-        dispatch(setCart(data.cart));
-
-        setError("");
+      if ("error" in res) {
+        setError(res.error);
       } else {
-        setError("محصول با موفقیت حذف نشد");
+        setError("");
+        // Join in cart order; products the API doesn't know about (deleted)
+        // are dropped instead of rendering as NaN rows.
+        const byId = new Map(res.products.map((p) => [p._id, p]));
+        setItems(
+          currentCart
+            .filter((item) => byId.has(item.productId))
+            .map((item) => ({
+              product: byId.get(item.productId)!,
+              quantity: item.quantity,
+            }))
+        );
       }
-    } catch (error) {
-      console.log(error);
+      setLoading(false);
+    },
+    []
+  );
+
+  useEffect(() => {
+    void fetchProducts(cart);
+    // Deliberately keyed on cart only: fetchProducts is stable and the cart
+    // array identity is the only input that changes the result.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cart]);
+
+  // One mutation path for signed-in users: call the API, replace the Redux
+  // cart with the server's answer, let the fetch effect above re-render.
+  // Signed-out: edit the local cart directly.
+  const updateQuantity = async (productId: string, quantity: number) => {
+    setActionError("");
+    if (!token) {
+      if (quantity <= 0) {
+        dispatch(setCart(cart.filter((item) => item.productId !== productId)));
+      } else {
+        dispatch(
+          setCart(
+            cart.map((item) =>
+              item.productId === productId ? { ...item, quantity } : item
+            )
+          )
+        );
+      }
+      return;
     }
+    setUpdatingId(productId);
+    const res = await handleUpdateCartQuantity(token, productId, quantity);
+    setUpdatingId(null);
+    if ("error" in res) {
+      setActionError(res.error);
+      return;
+    }
+    dispatch(setCart(res.cart));
   };
 
-  const handleGetProducts = async () => {
+  const handleDelete = (productId: string) => updateQuantity(productId, 0);
+
+  const refresh = () => {
     setLoading(true);
-    try {
-      const ids = cart.map((item: any) => item.productId);
-      const res = await axios.post(
-        `${process.env.NEXT_PUBLIC_BASE_URL}/api/products/ids`,
-        {
-          ids,
-        }
-      );
-      const data = await res.data;
-      setProducts(data);
-      setLoading(false);
-    } catch (error) {
-      console.log(error);
-    }
+    void fetchProducts(cart);
   };
-  useEffect(() => {
-    handleGetProducts();
-  }, [cart]);
 
   return (
     <div className="bg-[#fff]">
       <Navbar />
       <Route />
       <div
-        className="flex flex-col sm:p-10 p-4 text-black justify-center items-center sm:mt-14 mt-4  w-full xl:w-4/5 mx-auto sm:mb-20 gap-4"
+        className="flex flex-col sm:p-10 p-4 text-black w-full xl:w-4/5 mx-auto sm:mb-20 sm:mt-14 mt-4 gap-6"
         dir="rtl"
       >
+        <div className="md:text-5xl text-3xl font-bold">سبد خرید</div>
         {loading ? (
           <Loading />
+        ) : error ? (
+          <section className="bg-white border border-[#d1d1d1] rounded-md p-10 text-center mb-10">
+            <p className="text-sm text-[#777] mb-4">{error}</p>
+            <button
+              type="button"
+              onClick={refresh}
+              className="h-10 px-6 rounded-md font-bold bg-[#fcb800] text-black hover:bg-[#e5a700] transition-colors"
+            >
+              تلاش دوباره
+            </button>
+          </section>
+        ) : items.length === 0 ? (
+          <Empty />
         ) : (
           <>
-            <div className="md:text-5xl text-3xl font-bold sm:mb-20 mb-10">
-              سبد خرید
-            </div>
-            {products.length === 0 ? (
-              <Empty />
-            ) : (
-              <>
+            {/* Rows on the right, sticky summary rail on the left (desktop). */}
+            <div className="flex flex-col lg:flex-row gap-6 items-start">
+              <div className="flex-1 w-full flex flex-col gap-4">
+                {actionError && (
+                  <div
+                    className="text-sm font-semibold text-[#b42323]"
+                    role="alert"
+                  >
+                    {actionError}
+                  </div>
+                )}
                 <ProductList
-                  handleDelete={handleDelete}
-                  products={products}
-                  cart={cart}
+                  items={items}
+                  updatingId={updatingId}
+                  onQuantityChange={updateQuantity}
+                  onDelete={handleDelete}
                 />
-                <div className="flex flex-col text-center sm:justify-between sm:flex-row w-full gap-4 mb-10 sm:px-10">
+                <div className="flex flex-col sm:flex-row justify-between gap-4 sm:px-1">
                   <BackToHomeBtn />
-                  <RefreashBtn handleGetProducts={handleGetProducts} />
+                  <RefreshBtn onRefresh={refresh} />
                 </div>
-                <Payment products={products} cart={cart} />
-              </>
-            )}
+              </div>
+              <Payment items={items} />
+            </div>
           </>
         )}
       </div>

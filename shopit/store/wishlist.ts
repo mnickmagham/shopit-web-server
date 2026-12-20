@@ -1,13 +1,11 @@
 import { createSlice } from "@reduxjs/toolkit";
+// The local wishlist is a flat list of product id strings — that is what
+// AddToWishlistBtn dispatches and what mergeWishlistToDb consumes on login.
+// The old type claimed an array of wishlist documents; it was fiction, and
+// mergeWishlistToDb carried three defensive branches guessing the shape
+// because the type couldn't be trusted.
 interface WishlistState {
-  wishlist: {
-    _id: string;
-    userId: string;
-    products: {
-      _id: string;
-      productId: string;
-    }[];
-  }[];
+  wishlist: string[];
 }
 
 const initialState: WishlistState = {
@@ -25,9 +23,8 @@ const wishlistSlice = createSlice({
       state.wishlist = [...state.wishlist, action.payload];
     },
     removeFromWishlist: (state, action) => {
-      state.wishlist = state.wishlist.filter(
-        (item) => item._id !== action.payload
-      );
+      // payload is a productId string (the slice holds strings, not docs).
+      state.wishlist = state.wishlist.filter((item) => item !== action.payload);
     },
     clearWishlist: (state) => {
       state.wishlist = [];

@@ -226,6 +226,9 @@ describe("wishlistController", () => {
     expect(payload.wishlist.products).toEqual([{ productId: "p2" }]);
   });
 
+  // An account without a wishlist document is the normal new-user state:
+  // reads answer empty 200s, never 404s (404 leaked existence and forced
+  // the frontend to special-case it as an error).
   it("clears the wishlist", async () => {
     wishlists.push(makeWishlist("u1", [{ productId: "p1" }]));
     const res = makeRes();
@@ -237,5 +240,43 @@ describe("wishlistController", () => {
     expect(res.json).toHaveBeenCalledWith(
       expect.objectContaining({ wishlist: expect.objectContaining({ products: [] }) })
     );
+  });
+
+  it("getWishlist returns 200 with an empty array when no wishlist exists", async () => {
+    const res = makeRes();
+    await getWishlist(
+      makeReq(authPayload, {}) as Request,
+      res as unknown as Response
+    );
+    expect(res.status).toHaveBeenCalledWith(200);
+    expect(res.json).toHaveBeenCalledWith([]);
+  });
+
+  it("removeFromWishlist is idempotent when no wishlist exists", async () => {
+    const res = makeRes();
+    await removeFromWishlist(
+      makeReq(authPayload, { productId: "p1" }) as Request,
+      res as unknown as Response
+    );
+    expect(res.status).toHaveBeenCalledWith(200);
+  });
+
+  it("clearWishlist is idempotent when no wishlist exists", async () => {
+    const res = makeRes();
+    await clearWishlist(
+      makeReq(authPayload, {}) as Request,
+      res as unknown as Response
+    );
+    expect(res.status).toHaveBeenCalledWith(200);
+  });
+
+  it("addToWishlist returns 500 when the database throws", async () => {
+    WishlistFindOne.mockRejectedValueOnce(new Error("db down"));
+    const res = makeRes();
+    await addToWishlist(
+      makeReq(authPayload, { productId: "p1" }) as Request,
+      res as unknown as Response
+    );
+    expect(res.status).toHaveBeenCalledWith(500);
   });
 });

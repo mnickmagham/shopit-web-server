@@ -24,8 +24,9 @@ export default function AddToWishlistBtn({
       return;
     }
 
+    // Debug logging of the wishlist payload removed — it leaked state into
+    // the console on every add and console is not a state store.
     const res = await addHandler(productId, token);
-    console.log(res.wishlist);
     if (res.wishlist) {
       dispatch(addToWishlistSlice(productId));
       dispatch(setError("به لیست علاقه مندی اضافه شد"));
@@ -35,7 +36,6 @@ export default function AddToWishlistBtn({
       return;
     }
   };
-  console.log(wishlist);
   return (
     <button
       className="flex flex-col items-center"

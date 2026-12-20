@@ -1,37 +1,32 @@
 import Product from "./Product";
+import { CartProduct } from "../tools/handleCartRequests";
 
+// input: items (products joined with their cart lines), per-line handlers
+// Dumb list inside one card: rows divided by hairlines, like the tickets
+// list. The page owns fetching and mutations.
 export default function ProductList({
-  handleDelete,
-  products,
-  cart,
+  items,
+  updatingId,
+  onQuantityChange,
+  onDelete,
 }: {
-  handleDelete: any;
-  products: [];
-  cart: [];
+  items: { product: CartProduct; quantity: number }[];
+  updatingId: string | null;
+  onQuantityChange: (productId: string, quantity: number) => void;
+  onDelete: (productId: string) => void;
 }) {
   return (
-    <div className=" w-full p-4 flex flex-col items-center mb-10">
-      <div className="text-md font-bold sm:flex justify-between w-full px-24 bg-[#f2f2f2] rounded-md p-2 hidden ">
-        <div className="w-1/2">محصول</div>
-        <div className="w-1/2 flex justify-between">
-          <div>قیمت</div>
-          <div>تعداد</div>
-          <div>جمع کل</div>
-        </div>
-      </div>
-      {products.map((item: any) => {
-        const cartItem = cart.find((c: any) => c.productId === item._id) || {
-          quantity: 0,
-        };
-        return (
-          <Product
-            item={item}
-            cartItem={cartItem}
-            key={item._id}
-            handleDelete={handleDelete}
-          />
-        );
-      })}
-    </div>
+    <section className="w-full bg-white border border-[#d1d1d1] rounded-md overflow-hidden divide-y divide-[#f0f0f0]">
+      {items.map(({ product, quantity }) => (
+        <Product
+          key={product._id}
+          item={product}
+          quantity={quantity}
+          updating={updatingId === product._id}
+          onQuantityChange={onQuantityChange}
+          onDelete={onDelete}
+        />
+      ))}
+    </section>
   );
 }

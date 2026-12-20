@@ -1,63 +1,43 @@
+import { CartProduct, formatPrice } from "../tools/handleCartRequests";
+
+// input: items (products joined with their cart lines)
+// The summary card — sticky on desktop like a real checkout rail. Checkout
+// and coupon are deliberately absent: no order API exists yet, and a button
+// that does nothing is a lie. When checkout lands, it goes here with this
+// total already computed.
 export default function Payment({
-  products,
-  cart,
+  items,
 }: {
-  products: [];
-  cart: any[];
+  items: { product: CartProduct; quantity: number }[];
 }) {
+  const total = items.reduce((acc, { product, quantity }) => {
+    const line = Number(product.price) * quantity;
+    return acc + (Number.isFinite(line) ? line : 0);
+  }, 0);
+  const units = items.reduce((acc, { quantity }) => acc + quantity, 0);
+
   return (
-    <div className="flex w-full flex-col items-center sm:flex-row">
-      <div className="sm:w-1/3 flex flex-col gap-4 p-4 w-full mb-10">
-        <div className="text-xl sm:text-2xl font-bold">تخفیف</div>
-        <div>
-          <input
-            type="text"
-            name=""
-            id=""
-            placeholder="کد تخفیف"
-            className="border sm:p-3 p-2 w-full border-gray-400 sm:text-xl rounded-md placeholder:text-gray-500 placeholder:text-md outline-none"
-          />
-        </div>
-        <button className="border border-gray-500 text-gray-500 sm:p-4 p-2 hover:bg-[#e9e6ed] transition-all duration-300 font-bold w-fit sm:text-xl rounded-md">
-          کوپن را اعمال کنید
-        </button>
+    <section className="w-full lg:w-80 shrink-0 bg-white border border-[#d1d1d1] rounded-md p-5 lg:sticky lg:top-24">
+      <h2 className="font-bold text-[#222] mb-4">خلاصه سبد</h2>
+      <div className="flex justify-between text-sm text-[#777] mb-2">
+        <span>تعداد اقلام</span>
+        <span dir="ltr">{formatPrice(units)}</span>
       </div>
-      <div className="sm:w-2/3 flex flex-col gap-4 w-full">
-        <div className="flex flex-col gap-2 sm:text-xl font-bold border p-8 bg-[#f8f8f8] rounded-md">
-          <div className="text-gray-500 border-b-2 pb-3 mb-2 flex justify-between">
-            جمع کل
-            <span className="text-red-400 font-bold sm:text-2xl ml-10">
-              {Math.floor(
-                products.reduce(
-                  (acc: number, item: any) =>
-                    acc +
-                    item.price *
-                      cart.find((c: any) => c.productId === item._id)?.quantity,
-                  0
-                ) || 0
-              ).toFixed(2)}
-            </span>
-          </div>
-          <div className="flex justify-between sm:text-2xl">
-            {" "}
-            مبلغ نهایی
-            <span className="text-red-400 font-bold sm:text-2xl ml-10">
-              {Math.floor(
-                products.reduce(
-                  (acc: number, item: any) =>
-                    acc +
-                    item.price *
-                      cart.find((c: any) => c.productId === item._id)?.quantity,
-                  0
-                ) || 0
-              ).toFixed(2)}
-            </span>
-          </div>
-        </div>
-        <button className="bg-[#fcb800] text-black sm:p-4 p-2 hover:bg-[#e9e6ed] transition-all duration-300 font-bold sm:text-xl rounded-md">
-          ادامه جهت تسویه حساب
-        </button>
+      <div className="flex justify-between text-sm text-[#777] pb-3 border-b border-[#f0f0f0] mb-3">
+        <span>جمع کل</span>
+        <span dir="ltr">
+          {formatPrice(total)} تومان
+        </span>
       </div>
-    </div>
+      <div className="flex justify-between items-center mb-5">
+        <span className="font-bold text-[#222]">مبلغ نهایی</span>
+        <span dir="ltr" className="font-bold text-lg text-[#b42323]">
+          {formatPrice(total)} تومان
+        </span>
+      </div>
+      <div className="text-[11px] text-[#999] leading-5">
+        ثبت سفارش و پرداخت به‌زودی به این سبد اضافه می‌شود.
+      </div>
+    </section>
   );
 }

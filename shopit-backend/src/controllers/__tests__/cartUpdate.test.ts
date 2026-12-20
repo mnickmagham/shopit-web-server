@@ -169,6 +169,8 @@ describe("cartUpdate", () => {
     expect(user.cart).toEqual([]);
   });
 
+  // The ceiling and integer checks guard the quantity stepper the cart page
+  // now renders: the server must reject what the UI can no longer send.
   it("rejects missing productId with 400", async () => {
     const res = makeRes();
     await cartUpdate(
@@ -176,6 +178,37 @@ describe("cartUpdate", () => {
       res as unknown as Response
     );
     expect(res.status).toHaveBeenCalledWith(400);
+  });
+
+  it("rejects quantity above the ceiling with 400", async () => {
+    const res = makeRes();
+    await cartUpdate(
+      makeReq(authPayload, { productId: "p1", quantity: 100 }) as Request,
+      res as unknown as Response
+    );
+    expect(res.status).toHaveBeenCalledWith(400);
+    expect(cartUsers[0].cart).toEqual([]);
+  });
+
+  it("rejects non-integer quantity with 400", async () => {
+    const res = makeRes();
+    await cartUpdate(
+      makeReq(authPayload, { productId: "p1", quantity: 1.5 }) as Request,
+      res as unknown as Response
+    );
+    expect(res.status).toHaveBeenCalledWith(400);
+  });
+
+  it("updates an existing line's quantity in place", async () => {
+    cartUsers[0].cart = [{ productId: "p1", quantity: 1 }];
+    const res = makeRes();
+    await cartUpdate(
+      makeReq(authPayload, { productId: "p1", quantity: 3 }) as Request,
+      res as unknown as Response
+    );
+    expect(res.status).toHaveBeenCalledWith(200);
+    const payload = res.json.mock.calls[0][0];
+    expect(payload.cart).toEqual([{ productId: "p1", quantity: 3 }]);
   });
 });
 

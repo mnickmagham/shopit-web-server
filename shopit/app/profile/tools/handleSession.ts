@@ -10,7 +10,6 @@ export const handleSession = async (token: string) => {
 
     if (res.status === 200) {
       const data = res.data;
-      console.log(data);
       return { ...data.user, token: data.token };
     }
 

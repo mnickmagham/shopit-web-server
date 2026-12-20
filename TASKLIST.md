@@ -58,8 +58,8 @@ Page-by-page review of the frontend (`shopit/app/`). Work through one page at a 
 
 ## `/panel` — `shopit/app/panel/page.tsx`
 
-- [ ] 1. Check whole page and find problems
-- [ ] 2. Retouch UI
-- [ ] 3. Fix all problems
-- [ ] 4. Make sure everything works
-- [ ] 5. Final check
+- [*] 1. Check whole page and find problems
+- [*] 2. Retouch UI
+- [*] 3. Fix all problems
+- [*] 4. Make sure everything works
+- [*] 5. Final check

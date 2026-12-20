@@ -1,3 +1,12 @@
+### Change: version 0.1.15 date 2026/12/21
+
+Cart and wishlist hardening after the frontend review: quantity ceiling, idempotent wishlist semantics, error handling everywhere.
+
+- controllers/cartUpdate.ts: quantity must be an integer in 0..99 (new MAX_QUANTITY export — the frontend stepper mirrors it); non-integer and over-ceiling values answer 400; both handlers wrap DB work in try/catch → 500 (previously an unhandled rejection killed the request with no response)
+- controllers/wishlistController.ts: empty wishlist is no longer a 404 — getWishlist answers 200 with [], removeFromWishlist/clearWishlist answer idempotent 200 (a 404 on a new account's first remove was both an existence leak and a frontend error-state trigger); all handlers try/catch → 500; UpdateWishlistAfterLogin collapses into a named alias of addToWishlist (the duplicated 20-line body is gone, behaviour identical)
+- controllers/productsController.ts: removed the request-payload console.log from getProductsByIds
+- Tests: +8 (cart ceiling/integer/in-place-update x3, wishlist empty-200 x3, db-error 500 x1); 162 passing across 15 suites, tsc --noEmit clean
+
 ### Change: version 0.1.14 date 2026/12/20
 
 Support tickets backend: dual-auth middleware shared by customers and admins, Ticket model, six endpoints, full test coverage — 155 tests passing, tsc clean.

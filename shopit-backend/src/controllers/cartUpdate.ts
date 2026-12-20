@@ -3,46 +3,64 @@ import Product from "../models/Product";
 import User from "../models/User";
 import { authUser } from "../middleware/auth";
 
+// Upper bound on a single line's quantity. The frontend mirrors this with a
+// +/- stepper; the server is the authority — a stored 500 is a data-entry
+// mistake or an attack, never a legitimate order line.
+export const MAX_QUANTITY = 99;
+
 export async function cartUpdate(req: Request, res: Response) {
   if (req.method !== "POST") {
     return res.status(405).json({ message: "Method not allowed" });
   }
   const { productId, quantity } = req.body;
-  if (!productId || typeof quantity !== "number") {
+  if (
+    !productId ||
+    typeof quantity !== "number" ||
+    !Number.isInteger(quantity)
+  ) {
     return res.status(400).json({ message: "Invalid request" });
   }
-  if (quantity < 0) {
-    return res.status(400).json({ message: "Quantity must be zero or greater" });
+  if (quantity < 0 || quantity > MAX_QUANTITY) {
+    return res
+      .status(400)
+      .json({ message: `Quantity must be between 0 and ${MAX_QUANTITY}` });
   }
   // userId comes from the verified JWT (requireAuth), never from the body.
   const auth = authUser(req, res);
   if (!auth) return;
   const userId = auth.userId;
-  const user = await User.findById(userId);
-  if (!user) {
-    return res.status(404).json({ message: "User not found" });
-  }
-  const product = await Product.findById(productId);
-  if (!product) {
-    return res.status(404).json({ message: "Product not found" });
-  }
-
-  let cart: { productId: string; quantity: number }[] = user.cart;
-  if (quantity === 0) {
-    cart = cart.filter((item) => item.productId !== productId);
-  } else if (quantity > 0) {
-    const existingProduct = cart.find((item) => item.productId === productId);
-    if (existingProduct) {
-      existingProduct.quantity = quantity;
-      cart = cart.filter((item) => item.productId !== productId);
-      cart.push(existingProduct);
-    } else {
-      cart.push({ productId, quantity });
+  try {
+    const user = await User.findById(userId);
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
     }
+    const product = await Product.findById(productId);
+    if (!product) {
+      return res.status(404).json({ message: "Product not found" });
+    }
+
+    let cart: { productId: string; quantity: number }[] = user.cart;
+    if (quantity === 0) {
+      cart = cart.filter((item) => item.productId !== productId);
+    } else {
+      const existingProduct = cart.find(
+        (item) => item.productId === productId
+      );
+      if (existingProduct) {
+        existingProduct.quantity = quantity;
+        cart = cart.filter((item) => item.productId !== productId);
+        cart.push(existingProduct);
+      } else {
+        cart.push({ productId, quantity });
+      }
+    }
+    user.cart = cart;
+    await user.save();
+    return res.status(200).json({ message: "Cart updated", cart: user.cart });
+  } catch (error) {
+    console.error("cartUpdate error:", error);
+    return res.status(500).json({ message: "Internal server error" });
   }
-  user.cart = cart;
-  await user.save();
-  return res.status(200).json({ message: "Cart updated", cart: user.cart });
 }
 
 // Mounted behind requireAuth. Replaces the user's cart with the client's
@@ -59,7 +77,9 @@ export const newCart = async (req: Request, res: Response) => {
       typeof item.productId !== "string" ||
       !item.productId ||
       typeof item.quantity !== "number" ||
-      item.quantity < 0
+      !Number.isInteger(item.quantity) ||
+      item.quantity < 0 ||
+      item.quantity > MAX_QUANTITY
     ) {
       return res.status(400).json({ message: "Invalid cart item" });
     }
@@ -67,11 +87,16 @@ export const newCart = async (req: Request, res: Response) => {
   const auth = authUser(req, res);
   if (!auth) return;
   const userId = auth.userId;
-  const user = await User.findById(userId);
-  if (!user) {
-    return res.status(404).json({ message: "User not found" });
+  try {
+    const user = await User.findById(userId);
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+    user.cart = cart;
+    await user.save();
+    return res.status(200).json({ cart: user.cart });
+  } catch (error) {
+    console.error("newCart error:", error);
+    return res.status(500).json({ message: "Internal server error" });
   }
-  user.cart = cart;
-  await user.save();
-  return res.status(200).json({ cart: user.cart });
 };
