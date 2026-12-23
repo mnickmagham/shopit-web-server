@@ -1,6 +1,4 @@
 "use client";
-import Footer from "@/components/Footer";
-import Headlines from "@/components/footer components/Headlines";
 import Navbar from "@/components/Navbar";
 import Route from "@/components/Route";
 import HeadSlider from "./components/HeadSlider";
@@ -19,9 +17,6 @@ export default function Home() {
           <HeadSlider />
         </div>
 
-        <div className="w-full bg-white text-black ">
-          <Headlines />
-        </div>
         <div>
           <HotOffers />
         </div>
@@ -34,7 +29,6 @@ export default function Home() {
           <BestOfTheMonth />
         </div>
       </div>
-      <Footer />
     </div>
   );
 }

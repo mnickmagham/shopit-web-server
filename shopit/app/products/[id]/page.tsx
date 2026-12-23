@@ -1,6 +1,5 @@
 "use client";
 import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
 import Route from "@/components/Route";
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
@@ -78,10 +77,10 @@ export default function Product() {
   }, []);
 
   return (
-    <div className="bg-[#fff] text-black">
+    <div className="bg-[#fff] text-black min-h-[85vh]">
       <Navbar />
       <Route />
-      <div className="w-full md:w-4/5 mx-auto mt-14 mb-20" dir="rtl">
+      <div className="w-full md:w-4/5 mx-auto mt-14" dir="rtl">
         <ProductTitle title={product.title} />
         <div className="flex flex-col md:flex-row gap-4 mb-10">
           <ProductImage images={product.pictureUrls} />
@@ -132,7 +131,6 @@ export default function Product() {
           />
         ) : null}
       </div>
-      <Footer />
     </div>
   );
 }

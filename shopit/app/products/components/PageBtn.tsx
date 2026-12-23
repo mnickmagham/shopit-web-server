@@ -7,7 +7,7 @@ export default function PageBtn() {
   const totalPages = useSelector((state: any) => state.productsList.totalPages);
   return (
     <div className="flex  items-end mx-auto h-full ">
-      <div className="flex gap-4 items-center mb-20">
+      <div className="flex gap-4 items-center">
         <button
           className="bg-black text-white px-2 py-1 rounded-md text-md font-semibold"
           onClick={() => {

@@ -1,6 +1,5 @@
 "use client";
 
-import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
 import Route from "@/components/Route";
 import { useEffect, useState } from "react";
@@ -48,7 +47,7 @@ export default function Tickets() {
         <Navbar />
         <Route />
         <div
-          className="flex flex-col items-center gap-4 max-w-[600px] mx-auto p-10 text-black mb-20"
+          className="flex flex-col items-center gap-4 max-w-[600px] mx-auto p-10 text-black"
           dir="rtl"
         >
           <div className="text-xl font-bold">برای دیدن تیکت‌ها وارد شوید</div>
@@ -62,17 +61,16 @@ export default function Tickets() {
             ورود / ثبت‌نام
           </a>
         </div>
-        <Footer />
       </div>
     );
   }
 
   return (
-    <div className="bg-[#fff] text-black">
+    <div className="bg-[#fff] text-black min-h-[85vh]">
       <Navbar />
       <Route />
       <div
-        className="flex flex-col gap-8 p-4 w-full sm:w-4/5 mx-auto sm:mt-14 mt-4 mb-20"
+        className="flex flex-col gap-8 p-4 w-full sm:w-4/5 mx-auto sm:mt-14 mt-4"
         dir="rtl"
       >
         {loading ? (
@@ -111,7 +109,6 @@ export default function Tickets() {
           />
         )}
       </div>
-      <Footer />
     </div>
   );
 }

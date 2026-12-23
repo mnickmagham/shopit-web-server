@@ -34,19 +34,19 @@ Page-by-page review of the frontend (`shopit/app/`). Work through one page at a 
 
 ## `/cart` — `shopit/app/cart/page.tsx`
 
-- [ ] 1. Check whole page and find problems
-- [ ] 2. Retouch UI
-- [ ] 3. Fix all problems
-- [ ] 4. Make sure everything works
-- [ ] 5. Final check
+- [*] 1. Check whole page and find problems
+- [*] 2. Retouch UI
+- [*] 3. Fix all problems
+- [*] 4. Make sure everything works
+- [*] 5. Final check
 
 ## `/wishlist` — `shopit/app/wishlist/page.tsx`
 
-- [ ] 1. Check whole page and find problems
-- [ ] 2. Retouch UI
-- [ ] 3. Fix all problems
-- [ ] 4. Make sure everything works
-- [ ] 5. Final check
+- [*] 1. Check whole page and find problems
+- [*] 2. Retouch UI
+- [*] 3. Fix all problems
+- [*] 4. Make sure everything works
+- [*] 5. Final check
 
 ## `/profile` — `shopit/app/profile/page.tsx` (incl. signin/signup forms)
 

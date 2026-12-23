@@ -7,7 +7,6 @@ import { SalesPane, EmptyPane } from "./components/PanelPanes";
 import { InventoryPane } from "./components/InventoryPane";
 import { TicketsPane } from "./components/TicketsPane";
 import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
 
 // /panel — the admin surface. The route being obscure is not the security
 // boundary: every admin API call carries a token signed with a random
@@ -57,7 +56,6 @@ export default function Panel() {
     return (
       <div className="bg-[#f1f1f1] min-h-screen flex items-center justify-center text-[#222]">
         <Navbar />
-        <Footer />
       </div>
     );
   }
@@ -69,7 +67,6 @@ export default function Panel() {
         <div className="flex flex-col items-center py-24">
           <AdminSignIn />
         </div>
-        <Footer />
       </div>
     );
   }
@@ -131,7 +128,6 @@ export default function Panel() {
           )}
         </main>
       </div>
-      <Footer />
     </div>
   );
 }

@@ -1,6 +1,5 @@
 "use client";
 import React from "react";
-import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
 import Route from "@/components/Route";
 const ProductsList = React.lazy(() => import("./components/ProductsList"));
@@ -12,7 +11,7 @@ import PageBtn from "./components/PageBtn";
 import TopBar from "./components/TopBar";
 export default function Products() {
   return (
-    <div className="bg-[#fff] text-black">
+    <div className="bg-[#fff] text-black min-h-[85vh]">
       <Navbar />
       <Route />
       <div className="flex w-full md:w-4/5 mx-auto p-8" dir="rtl">
@@ -28,7 +27,6 @@ export default function Products() {
           <PageBtn />
         </div>
       </div>
-      <Footer />
     </div>
   );
 }
