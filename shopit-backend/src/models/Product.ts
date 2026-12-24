@@ -14,6 +14,19 @@ interface IProduct extends Document {
   hidden: boolean;
   comments: { comment: string; commentedBy: string; date: string }[];
   scores: number[];
+  // Sales tracking. There is no Order/checkout system yet, so "most sold in
+  // the last 30 days" is computed from this counter: sales30d is incremented
+  // on purchase and decayed by the cron in saleTracker.ts. Adding a real
+  // checkout later should write here instead of inventing a parallel counter.
+  soldCount: number;
+  soldCountUpdatedAt: Date;
+  // Discount. discountPercent is off (0) by default; when set (1-90) the
+  // product shows a struck-through original price on the storefront's hot
+  // offers strip. discountEndsAt is an optional expiry — past it, the
+  // discount no longer renders. price stays the ORIGINAL price; the discount
+  // is computed at display time so nothing is destructive.
+  discountPercent: number;
+  discountEndsAt: Date | null;
 }
 
 const productSchema: Schema = new Schema({
@@ -39,6 +52,10 @@ const productSchema: Schema = new Schema({
     },
   ],
   scores: [{ type: Number }],
+  soldCount: { type: Number, default: 0 },
+  soldCountUpdatedAt: { type: Date, default: () => new Date() },
+  discountPercent: { type: Number, default: 0, min: 0, max: 90 },
+  discountEndsAt: { type: Date, default: null },
 });
 
 const Product = mongoose.model<IProduct>("Product", productSchema);

@@ -22,6 +22,10 @@ export interface AdminProduct {
   options?: string[];
   info?: { infoTitle: string; info: string }[];
   hidden?: boolean;
+  // Discount fields for the storefront's hot-offers strip. discountPercent
+  // is 0 when there is no discount; discountEndsAt is an ISO string or null.
+  discountPercent?: number;
+  discountEndsAt?: string | null;
 }
 
 export interface AdminListResult {

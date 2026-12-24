@@ -30,6 +30,8 @@ type Draft = Partial<
     | "tags"
     | "options"
     | "info"
+    | "discountPercent"
+    | "discountEndsAt"
   >
 > & { __delete__?: boolean };
 
@@ -129,6 +131,8 @@ export function InventoryPane() {
       tags: [...(product.tags ?? [])],
       options: [...(product.options ?? [])],
       info: (product.info ?? []).map((i) => ({ ...i })),
+      discountPercent: product.discountPercent ?? 0,
+      discountEndsAt: product.discountEndsAt ?? null,
     });
   };
 
@@ -153,6 +157,15 @@ export function InventoryPane() {
     if (JSON.stringify(draft.options) !== JSON.stringify(orig.options ?? []))
       patch.options = draft.options;
     if (JSON.stringify(draft.info) !== JSON.stringify(orig.info ?? [])) patch.info = draft.info;
+    if ((draft.discountPercent ?? 0) !== (orig.discountPercent ?? 0))
+      patch.discountPercent = draft.discountPercent ?? 0;
+    const origEnds = orig.discountEndsAt
+      ? new Date(orig.discountEndsAt).toISOString()
+      : null;
+    const draftEnds = draft.discountEndsAt
+      ? new Date(draft.discountEndsAt).toISOString()
+      : null;
+    if (draftEnds !== origEnds) patch.discountEndsAt = draftEnds;
 
     setStaged((prev) => {
       const next = new Map(prev);
@@ -496,6 +509,61 @@ export function InventoryPane() {
                   onChange={(e) => setDraft({ ...draft, price: Number(e.target.value) })}
                 />
               </label>
+              {/* Discount: percent + optional expiry. The storefront shows a
+                  struck-through original price only while the discount is
+                  active and unexpired. */}
+              <div className="grid grid-cols-2 gap-3">
+                <label className="block">
+                  <span className="block text-[13px] text-[#777] mb-1">
+                    درصد تخفیف (۰ = بدون تخفیف)
+                  </span>
+                  <input
+                    type="number"
+                    min={0}
+                    max={90}
+                    className={inputClass}
+                    value={draft.discountPercent ?? 0}
+                    onChange={(e) =>
+                      setDraft({
+                        ...draft,
+                        discountPercent: Math.min(90, Math.max(0, Number(e.target.value))),
+                      })
+                    }
+                  />
+                </label>
+                <label className="block">
+                  <span className="block text-[13px] text-[#777] mb-1">
+                    پایان تخفیف (اختیاری)
+                  </span>
+                  <input
+                    type="date"
+                    dir="ltr"
+                    className={inputClass}
+                    value={
+                      draft.discountEndsAt
+                        ? new Date(draft.discountEndsAt).toISOString().slice(0, 10)
+                        : ""
+                    }
+                    onChange={(e) =>
+                      setDraft({
+                        ...draft,
+                        discountEndsAt: e.target.value
+                          ? new Date(`${e.target.value}T23:59:59`).toISOString()
+                          : null,
+                      })
+                    }
+                  />
+                </label>
+              </div>
+              {(draft.discountPercent ?? 0) > 0 && (draft.price ?? 0) > 0 && (
+                <p className="text-xs text-[#9a6b00] -mt-2">
+                  قیمت نهایی با تخفیف:{" "}
+                  {Math.round(
+                    (draft.price ?? 0) * (1 - (draft.discountPercent ?? 0) / 100)
+                  ).toLocaleString("fa-IR")}{" "}
+                  تومان
+                </p>
+              )}
               <div className="flex gap-6">
                 <label className="flex items-center gap-2 text-sm text-[#555] cursor-pointer">
                   <input

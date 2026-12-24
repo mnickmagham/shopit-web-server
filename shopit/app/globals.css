@@ -29,3 +29,40 @@ body {
   background: var(--background);
   font-family: "Yekan", "Tahoma", Arial, Helvetica, sans-serif;
 }
+
+/* Shiny sweep for the hot-offer discount badge — a light streak crossing
+   the badge every few seconds. Disabled for reduced-motion users. */
+@keyframes badge-shine {
+  0% {
+    transform: translateX(-150%) skewX(-20deg);
+  }
+  60%,
+  100% {
+    transform: translateX(250%) skewX(-20deg);
+  }
+}
+
+.badge-shine {
+  position: relative;
+  overflow: hidden;
+}
+
+.badge-shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: linear-gradient(
+    100deg,
+    transparent,
+    rgba(255, 255, 255, 0.7),
+    transparent
+  );
+  animation: badge-shine 2.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .badge-shine::after {
+    animation: none;
+  }
+}

@@ -114,6 +114,15 @@ function validatePatch(
           typeof (i as Record<string, unknown>).infoTitle === "string" &&
           typeof (i as Record<string, unknown>).info === "string"
       ),
+    discountPercent: (v) =>
+      typeof v === "number" &&
+      Number.isInteger(v) &&
+      v >= 0 &&
+      v <= 90,
+    discountEndsAt: (v) =>
+      v === null ||
+      (typeof v === "string" && v !== "" && !Number.isNaN(Date.parse(v))) ||
+      v instanceof Date,
   };
 
   const clean: Record<string, unknown> = {};

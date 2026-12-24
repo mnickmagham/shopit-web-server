@@ -37,6 +37,10 @@ import {
   markTicketRead,
   setTicketStatus,
 } from "./controllers/ticketsController";
+import getTopSellers from "./controllers/topSellersController";
+import getHotOffers from "./controllers/hotOffersController";
+import getTopCategories from "./controllers/topCategoriesController";
+import { decayExpiredSales, seedDemoSales } from "./utils/saleTracker";
 
 dotenv.config();
 
@@ -61,6 +65,20 @@ assertAdminConfig();
 // Connect to MongoDB
 connectDB();
 
+// Sales-window maintenance on boot: zero out counts older than 30 days, and
+// seed deterministic demo sales once (only while no real sale signal exists)
+// so the landing page's top-sellers strip is never empty in development.
+// Failures here must not crash the API — log and continue serving.
+decayExpiredSales()
+  .then((decayed) => {
+    if (decayed > 0) console.log(`[saleTracker] decayed ${decayed} products`);
+    return seedDemoSales();
+  })
+  .then((seeded) => {
+    if (seeded > 0) console.log(`[saleTracker] seeded demo sales for ${seeded} products`);
+  })
+  .catch((err) => console.error("[saleTracker] boot maintenance failed:", err));
+
 // Define API routes
 app.get("/api/test", (req, res) => {
   res.send("API is running...");
@@ -72,6 +90,15 @@ app.post("/api/product", getProductById);
 // Authenticated routes: requireAuth verifies req.body.jwt and sets req.auth
 app.post("/api/cart", requireAuth, cartUpdate);
 app.post("/api/products/ids", getProductsByIds);
+// Public top-sellers strip for the landing page (no auth — titles, prices
+// and images only).
+app.post("/api/products/top-sellers", getTopSellers);
+// Public hot-offers strip (active discounts only — titles, prices, images,
+// discountPercent, discountEndsAt).
+app.post("/api/products/hot-offers", getHotOffers);
+// Public top-categories strip for the landing page (no auth — category
+// names, product/sales counts and one sample picture each).
+app.post("/api/products/top-categories", getTopCategories);
 app.post("/api/wishlist/add", requireAuth, addToWishlist);
 app.post("/api/wishlist/remove", requireAuth, removeFromWishlist);
 app.post("/api/wishlist/get", requireAuth, getWishlist);
