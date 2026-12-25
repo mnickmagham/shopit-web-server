@@ -1,3 +1,17 @@
+### Change: version 0.1.21 date 2026/12/25
+
+Breadcrumb rework: Route.tsx rebuilt from a raw-pathname strip into a real breadcrumb, mounted once in the root layout instead of hand-pasted into every page.
+
+- components/Route.tsx: rewritten — Persian segment labels (ROUTE_LABELS), product detail resolves the real product title via /api/product so the ObjectId never renders, "/" separator, <nav aria-label> + <ol> + aria-current="page", JSON-LD BreadcrumbList for SEO, gold-dark hover (#b07d00) replacing the stray blue, logical RTL spacing (no more mr-10 collision), one width system (w-4/5 desktop, px-4 full-bleed mobile), h-12 with no padding war, hides itself on "/" and on unknown segments (raw ids, mistyped urls, /panel)
+- app/layout.tsx: <Route /> mounted once inside <main> above {children} — same doctrine as the footer; pages must not render their own
+- Removed manual <Route /> mounts + imports from app/page.tsx, app/cart/page.tsx, app/wishlist/page.tsx, app/products/page.tsx, app/products/[id]/page.tsx (4 branches), app/profile/page.tsx, app/profile/components/ProfileInfo.tsx, app/tickets/page.tsx (2 branches)
+- /panel keeps its Navbar but gets no breadcrumb (admin surface, nests its own <main> — a <nav> there would nest landmarks)
+- breadcrumb bar restyled: gray #f8f8f8 replaced with a white→pale-yellow gradient (to #fffbe8) and a warm bottom border (#f5ecc8) so it reads as part of the gold header instead of a gray strip
+- app/layout.tsx: <Navbar /> lifted into the root layout above <main> — pages rendered their own navbar inside children, which put the layout-mounted breadcrumb ABOVE the navbar; the order navbar → breadcrumb → content is now fixed in one place
+- removed per-page <Navbar /> mounts + imports from app/page.tsx, not-found.tsx, cart, wishlist, products, products/[id] (4 branches), profile, ProfileInfo.tsx, tickets (2 branches), panel (3 branches — the checking branch is now an empty flex box, the navbar comes from the layout)
+- components/navbar components/ProfileBtn.tsx: added missing "use client" — it uses useSelector but was only legal while every page was a client component; with the navbar in the server root layout it crashed the RSC boundary. Swept all navbar/footer components: ProfileBtn was the only one missing the directive
+- app/layout.tsx: <main> background changed from bg-inherit to bg-white — the body is #0a0a0a under dark prefers-color-scheme, and with the navbar/breadcrumb in the layout the page-level bg wrappers no longer covered the chrome/content seam; the dark body bled through as a black gap on the home page
+
 ### Change: version 0.1.20 date 2026/12/21
 
 Cart and wishlist UI retouch: the rebuilt pages now wear the tickets-page design language instead of the legacy div-soup.

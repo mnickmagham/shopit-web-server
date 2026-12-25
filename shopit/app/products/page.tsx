@@ -1,7 +1,5 @@
 "use client";
 import React, { Suspense } from "react";
-import Navbar from "@/components/Navbar";
-import Route from "@/components/Route";
 const ProductsList = React.lazy(() => import("./components/ProductsList"));
 import Categories from "./components/Categories";
 import Filters from "./components/Filters";
@@ -18,8 +16,6 @@ import { UrlCategorySeed } from "./components/UrlCategorySeed";
 export default function Products() {
   return (
     <div className="bg-white text-black min-h-[85vh]">
-      <Navbar />
-      <Route />
       <Suspense fallback={null}>
         <UrlCategorySeed />
         <div className="flex w-full md:w-4/5 mx-auto p-4 sm:p-8 gap-6" dir="rtl">

@@ -1,5 +1,4 @@
 import Link from "next/link";
-import Navbar from "@/components/Navbar";
 
 // App Router 404 boundary — rendered for any unmatched route across the
 // whole site. Landing-page styling: gold-tick header language, rounded
@@ -7,7 +6,6 @@ import Navbar from "@/components/Navbar";
 export default function NotFound() {
   return (
     <div className="bg-white min-h-screen">
-      <Navbar />
       <div
         className="w-full md:w-4/5 mx-auto flex flex-col items-center justify-center text-center py-24 px-4"
         dir="rtl"

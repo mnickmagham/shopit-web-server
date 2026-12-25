@@ -1,6 +1,4 @@
 "use client";
-import Navbar from "@/components/Navbar";
-import Route from "@/components/Route";
 import { useDispatch, useSelector } from "react-redux";
 import { useCallback, useEffect, useState } from "react";
 import { setCart } from "@/store/user";
@@ -126,8 +124,6 @@ export default function Cart() {
 
   return (
     <div className="bg-[#fff] min-h-[85vh]">
-      <Navbar />
-      <Route />
       <div
         className="flex flex-col sm:p-10 p-4 text-black w-full xl:w-4/5 mx-auto sm:mt-14 mt-4 gap-6"
         dir="rtl"

@@ -1,5 +1,3 @@
-import Navbar from "@/components/Navbar";
-import Route from "@/components/Route";
 import { clearUser } from "@/store/user";
 import { clearWishlist } from "@/store/wishlist";
 import Cookies from "js-cookie";
@@ -38,8 +36,6 @@ export const ProfileInfo = () => {
 
   return (
     <div className="bg-[#fff] font-yekan min-h-[85vh]">
-      <Navbar />
-      <Route />
       <div
         className="flex w-full sm:w-4/5 mx-auto p-10 text-[#111] flex-col items-center"
         dir="rtl"

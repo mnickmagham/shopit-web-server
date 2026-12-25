@@ -1,6 +1,4 @@
 "use client";
-import Navbar from "@/components/Navbar";
-import Route from "@/components/Route";
 import HeadSlider from "./components/HeadSlider";
 import HotOffers from "./components/HotOffers";
 import TopSellers from "./components/TopSellers";
@@ -10,8 +8,6 @@ import BestOfTheMonth from "./components/BestOfTheMonth";
 export default function Home() {
   return (
     <div className="bg-white w-full">
-      <Navbar />
-      <Route />
       <div className="w-full sm:w-4/5 mx-auto">
         <div className="w-full">
           <HeadSlider />

@@ -1,6 +1,4 @@
 "use client";
-import Navbar from "@/components/Navbar";
-import Route from "@/components/Route";
 
 import { useSelector } from "react-redux";
 
@@ -16,8 +14,6 @@ export default function Wishlist() {
 
   return (
     <div className="bg-[#fff] text-black min-h-[85vh]">
-      <Navbar />
-      <Route />
       <div
         className="flex flex-col gap-6 p-4 sm:p-10 w-full xl:w-4/5 mx-auto sm:mt-14 mt-4"
         dir="rtl"

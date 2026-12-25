@@ -1,7 +1,5 @@
 "use client";
 
-import Navbar from "@/components/Navbar";
-import Route from "@/components/Route";
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import {
@@ -44,8 +42,6 @@ export default function Tickets() {
   if (!token) {
     return (
       <div className="bg-[#f1f1f1] min-h-screen">
-        <Navbar />
-        <Route />
         <div
           className="flex flex-col items-center gap-4 max-w-[600px] mx-auto p-10 text-black"
           dir="rtl"
@@ -67,8 +63,6 @@ export default function Tickets() {
 
   return (
     <div className="bg-[#fff] text-black min-h-[85vh]">
-      <Navbar />
-      <Route />
       <div
         className="flex flex-col gap-8 p-4 w-full sm:w-4/5 mx-auto sm:mt-14 mt-4"
         dir="rtl"

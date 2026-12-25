@@ -1,6 +1,4 @@
 "use client";
-import Navbar from "@/components/Navbar";
-import Route from "@/components/Route";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
@@ -59,8 +57,6 @@ export default function Product() {
   if (notFound) {
     return (
       <div className="bg-white min-h-screen">
-        <Navbar />
-        <Route />
         <div
           className="w-full md:w-4/5 mx-auto flex flex-col items-center text-center py-24 px-4"
           dir="rtl"
@@ -89,8 +85,6 @@ export default function Product() {
   if (fetchError) {
     return (
       <div className="bg-white min-h-screen">
-        <Navbar />
-        <Route />
         <div
           className="w-full md:w-4/5 mx-auto flex flex-col items-center text-center py-24 px-4"
           dir="rtl"
@@ -113,8 +107,6 @@ export default function Product() {
   if (loading || !product) {
     return (
       <div className="bg-white min-h-screen">
-        <Navbar />
-        <Route />
         <ProductSkeleton />
       </div>
     );
@@ -122,8 +114,6 @@ export default function Product() {
 
   return (
     <div className="bg-white text-black min-h-[85vh]">
-      <Navbar />
-      <Route />
       <div className="w-full md:w-4/5 mx-auto mt-14" dir="rtl">
         <ProductTitle title={product.title} />
 

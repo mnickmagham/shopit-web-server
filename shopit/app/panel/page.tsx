@@ -6,7 +6,6 @@ import { handleAdminSession, handleAdminSignout } from "@/lib/adminSession";
 import { SalesPane, EmptyPane } from "./components/PanelPanes";
 import { InventoryPane } from "./components/InventoryPane";
 import { TicketsPane } from "./components/TicketsPane";
-import Navbar from "@/components/Navbar";
 
 // /panel — the admin surface. The route being obscure is not the security
 // boundary: every admin API call carries a token signed with a random
@@ -55,7 +54,8 @@ export default function Panel() {
   if (checking) {
     return (
       <div className="bg-[#f1f1f1] min-h-screen flex items-center justify-center text-[#222]">
-        <Navbar />
+        {/* The checking state was previously just the navbar in a flex box;
+            the navbar now comes from the root layout, so this is empty. */}
       </div>
     );
   }
@@ -63,7 +63,6 @@ export default function Panel() {
   if (!admin) {
     return (
       <div className="bg-[#f1f1f1] min-h-screen">
-        <Navbar />
         <div className="flex flex-col items-center py-24">
           <AdminSignIn />
         </div>
@@ -73,7 +72,6 @@ export default function Panel() {
 
   return (
     <div dir="rtl" className="bg-[#f1f1f1] min-h-screen">
-      <Navbar />
       <div className="max-w-[850px] mx-auto px-4 sm:px-6 pt-8 pb-16">
         {/* The island: the one distinctive element of the admin surface —
             dark chrome (same family as the signin card) floating over the

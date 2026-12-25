@@ -1,6 +1,4 @@
 "use client";
-import Navbar from "@/components/Navbar";
-import Route from "@/components/Route";
 import { useDispatch, useSelector } from "react-redux";
 import { ProfileInfo } from "./components/ProfileInfo";
 import { SignInForm } from "./components/SignInForm";
@@ -44,8 +42,6 @@ export default function Profile() {
   if (!user.token)
     return (
       <div className="bg-[#f1f1f1] min-h-[85vh]">
-        <Navbar />
-        <Route />
         <div
           className="flex flex-col max-w-[850px] mx-auto p-10 text-black items-center gap-20"
           dir="rtl"
