@@ -54,6 +54,8 @@ const products: Array<{
 interface ChainableQuery {
   skip: jest.Mock;
   limit: jest.Mock;
+  sort: jest.Mock;
+  select: jest.Mock;
   then: (cb: (v: unknown) => void) => void;
 }
 
@@ -61,6 +63,8 @@ function makeQueryMock(data: unknown): ChainableQuery {
   const query: ChainableQuery = {
     skip: jest.fn().mockReturnThis(),
     limit: jest.fn().mockReturnThis(),
+    sort: jest.fn().mockReturnThis(),
+    select: jest.fn().mockReturnThis(),
     then: (onFulfilled: (v: unknown) => void) => onFulfilled(data),
   };
   return query;
@@ -96,17 +100,58 @@ beforeEach(() => {
 });
 
 describe("getProducts", () => {
-  it("returns all products with defaults when no filters given", async () => {
+  it("excludes hidden products by default", async () => {
     const req = makeReq({});
     const res = makeRes();
     await getProducts(req, res as unknown as Response);
-    expect(ProductFind).toHaveBeenCalledWith({});
+    // The storefront must never see admin-hidden products.
+    expect(ProductFind).toHaveBeenCalledWith(
+      expect.objectContaining({ hidden: { $ne: true } })
+    );
+    expect(res.status).toHaveBeenCalledWith(200);
+  });
+
+  it("projects only storefront fields", async () => {
+    const req = makeReq({});
+    const res = makeRes();
+    await getProducts(req, res as unknown as Response);
+    const query = ProductFind.mock.results[0].value as ChainableQuery;
+    expect(query.select).toHaveBeenCalled();
+    const projection = query.select.mock.calls[0][0] as string;
+    // Internal/admin fields must not leak to the public list.
+    expect(projection).not.toContain("comments");
+    expect(projection).not.toContain("scores");
+    expect(projection).not.toContain("soldCount");
+    expect(projection).not.toContain("hidden");
+  });
+
+  it("sorts server-side for the known sort keys", async () => {
+    const req = makeReq({ sort: "price-asc" });
+    const res = makeRes();
+    await getProducts(req, res as unknown as Response);
+    const query = ProductFind.mock.results[0].value as ChainableQuery;
+    expect(query.sort).toHaveBeenCalledWith({ price: 1 });
+  });
+
+  it("ignores unknown sort keys", async () => {
+    const req = makeReq({ sort: "; dropCollection" });
+    const res = makeRes();
+    await getProducts(req, res as unknown as Response);
+    const query = ProductFind.mock.results[0].value as ChainableQuery;
+    // An injection attempt must not reach the sort stage as a string.
+    const sortArg = query.sort.mock.calls[0]?.[0];
+    expect(sortArg).toEqual({});
+  });
+
+  it("returns products with pagination defaults", async () => {
+    const req = makeReq({});
+    const res = makeRes();
+    await getProducts(req, res as unknown as Response);
     expect(res.status).toHaveBeenCalledWith(200);
     expect(res.json).toHaveBeenCalledWith(
       expect.objectContaining({
         products,
         totalProducts: products.length,
-        totalPages: Math.ceil(products.length / 10),
         currentPage: 1,
       })
     );

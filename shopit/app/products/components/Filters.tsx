@@ -1,64 +1,35 @@
+"use client";
+import { setNotice } from "@/store/ui";
+import { useDispatch } from "react-redux";
+
+// The old Filters panel was pure theater: brand checkboxes for brands
+// that don't exist in the data model, a price slider with no state, and
+// a filter button with no handler. Per product decision it stays as an
+// honest "coming soon" card — visible, styled, and saying the truth
+// instead of pretending to filter. Real filtering lives in the category
+// sidebar, the navbar search, and the sort dropdown.
+// Sole importer: app/products/page.tsx.
 export default function Filters() {
+  const dispatch = useDispatch();
+
   return (
-    <div className="bg-[#f8f8f8] p-4 flex flex-col gap-4">
-      {" "}
-      <div>
-        <div>فیلترهای فعال</div>
-        <div>فیلترز</div>
-      </div>
-      <div>
-        <div>فیلتر براساس برند</div>
-        <div>
-          <input
-            type="text"
-            placeholder="جستجوی برند"
-            className="w-full border border-gray-300 rounded-md p-2"
-          />
-        </div>
-      </div>
-      <div>
-        <div className="flex items-center gap-2">
-          <input type="checkbox" />
-          <div>آدیداس</div>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <input type="checkbox" />
-          <div>اپل</div>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <input type="checkbox" />
-          <div>تسکو</div>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <input type="checkbox" />
-          <div>سامسونگ</div>
-        </div>
-      </div>
-      <div>
-        <div>فیلتر براساس قیمت</div>
-        <div>
-          <input type="range" className="w-full" />
-        </div>
-      </div>
-      <div>
-        <button className="bg-[#fcb800] text-black px-4 py-2 rounded-md w-full hover:bg-[#fcb155] transition-all duration-300 text-sm font-semibold">
-          فیلتر
-        </button>
-      </div>
-      <div>
-        <div>فیلتر بر اساس رنگ</div>
-        <div className="flex items-center gap-2">
-          <input type="checkbox" />
-          <div>سفید</div>
-        </div>{" "}
-        <div className="flex items-center gap-2">
-          <input type="checkbox" />
-          <div>مشکی</div>
-        </div>
-      </div>
+    <div
+      className="bg-[#f8f8f8] rounded-xl p-4 flex flex-col gap-3"
+      dir="rtl"
+    >
+      <div className="text-lg text-[#111] font-bold">فیلترهای بیشتر</div>
+      <p className="text-sm text-[#888] leading-7">
+        فیلتر بر اساس برند، قیمت و رنگ به‌زودی این‌جا فعال می‌شود.
+      </p>
+      <button
+        type="button"
+        onClick={() =>
+          dispatch(setNotice("فیلترهای بیشتر به‌زودی اضافه می‌شوند"))
+        }
+        className="bg-[#fcb800] text-black px-4 py-2 rounded-md w-full hover:bg-[#f0ad00] transition-colors text-sm font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111]/40"
+      >
+        فیلتر
+      </button>
     </div>
   );
 }
