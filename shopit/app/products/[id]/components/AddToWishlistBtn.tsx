@@ -1,48 +1,66 @@
+"use client";
 import Image from "next/image";
 import WishlistSvg from "@/svg/wishlist.svg";
 import { addToWishlist as addHandler } from "../tools/addToWishlist";
 import { useDispatch, useSelector } from "react-redux";
-import { addToWishlist as addToWishlistSlice } from "@/store/wishlist";
-import { setError } from "@/store/ui";
-import { error } from "console";
+import { addToWishlist } from "@/store/wishlist";
+import { setNotice } from "@/store/ui";
 
+// Wishlist chip. Adding requires a session: signed-out clicks say so
+// instead of building a local list that the DB would never see (per
+// product decision — no more local-only adds). Identity comes from Redux
+// state.user.token, never a cookie read at render (that was undefined
+// during SSR, so signed-in adds silently never reached the API).
+//
+// Feedback goes through ui.notice — the global toast with a built-in
+// 3-second expiry — instead of the persistent ui.error slot.
 export default function AddToWishlistBtn({
   productId,
-  token,
 }: {
   productId: string;
-  token: string | undefined;
 }) {
-  const wishlist = useSelector((state: any) => state.wishlist);
   const dispatch = useDispatch();
+  const token = useSelector((state: { user: { token: string | null } }) => state.user.token);
+  const wishlist = useSelector((state: { wishlist: { wishlist: string[] } }) =>
+    state.wishlist.wishlist
+  );
+
+  const inWishlist = wishlist.includes(productId);
 
   const handleAddToWishlist = async () => {
-    if (!token) {
-      dispatch(addToWishlistSlice(productId));
-      dispatch(setError("به لیست علاقه مندی اضافه شد"));
+    if (inWishlist) return; // already there — no duplicate, no message spam
 
+    if (!token) {
+      dispatch(setNotice("برای افزودن به علاقه‌مندی وارد حساب خود شوید"));
       return;
     }
 
-    // Debug logging of the wishlist payload removed — it leaked state into
-    // the console on every add and console is not a state store.
     const res = await addHandler(productId, token);
-    if (res.wishlist) {
-      dispatch(addToWishlistSlice(productId));
-      dispatch(setError("به لیست علاقه مندی اضافه شد"));
-      return;
+    if (res && typeof res === "object" && "wishlist" in res) {
+      dispatch(addToWishlist(productId));
+      dispatch(setNotice("به لیست علاقه‌مندی اضافه شد"));
     } else {
-      dispatch(setError("دوباره تلاش کنید"));
-      return;
+      dispatch(setNotice("دوباره تلاش کنید"));
     }
   };
+
   return (
     <button
-      className="flex flex-col items-center"
+      type="button"
       onClick={handleAddToWishlist}
+      aria-pressed={inWishlist}
+      className="flex flex-col items-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#fcb800]/60 rounded-md p-1"
     >
-      <Image src={WishlistSvg} alt="heart" width={20} height={20} />
-      <div className="text-xs">Like</div>
+      <Image
+        src={WishlistSvg}
+        alt=""
+        width={20}
+        height={20}
+        className={inWishlist ? "opacity-40" : ""}
+      />
+      <div className="text-xs font-semibold text-[#555]">
+        {inWishlist ? "افزوده شد" : "علاقه‌مندی"}
+      </div>
     </button>
   );
 }
