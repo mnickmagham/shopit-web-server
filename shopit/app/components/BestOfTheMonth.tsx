@@ -1,32 +1,11 @@
 "use client";
 import { useEffect, useState } from "react";
-import axios from "axios";
 import Link from "next/link";
-
-type TopCategory = {
-  _id: string;
-  productCount: number;
-  soldTotal: number;
-  picture: string | null;
-  sampleProductId: string;
-};
-
-// Persian voice for the DB's English category names. A category missing
-// here falls back to its raw DB name — better a real English word than a
-// wrong translation.
-const CATEGORY_LABELS: Record<string, string> = {
-  Electronics: "لوازم الکترونیکی",
-  Fashion: "مد و پوشاک",
-  Fitness: "ورزش و سرگرمی",
-  Furniture: "مبلمان",
-  Appliances: "لوازم خانگی",
-  Outdoor: "لوازم بیرون و کمپینگ",
-  Toys: "اسباب بازی",
-  Automotive: "لوازم خودرو",
-  Books: "کتاب",
-};
-
-const label = (name: string) => CATEGORY_LABELS[name] ?? name;
+import {
+  topCategoryLabel,
+  fetchTopCategories,
+  type TopCategory,
+} from "@/lib/categories";
 
 // "برترین دسته‌های ماه" — real categories from /api/products/top-categories,
 // ranked by 30-day sales. Cards link to /products?category=<name>, which the
@@ -39,17 +18,11 @@ export default function BestOfTheMonth() {
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      try {
-        const baseUrl = process.env.NEXT_PUBLIC_BASE_URL;
-        const res = await axios.post(`${baseUrl}/api/products/top-categories`, {
-          limit: 6,
-        });
-        if (!cancelled) setCategories(res.data.categories ?? []);
-      } catch {
-        if (!cancelled) setError("خطا در برقراری ارتباط");
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
+      const result = await fetchTopCategories(6);
+      if (cancelled) return;
+      if (Array.isArray(result)) setCategories(result);
+      else setError(result.error);
+      setLoading(false);
     })();
     return () => {
       cancelled = true;
@@ -101,7 +74,7 @@ export default function BestOfTheMonth() {
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={category.picture}
-                    alt={label(category._id)}
+                    alt={topCategoryLabel(category)}
                     width={96}
                     height={96}
                     loading="lazy"
@@ -109,12 +82,12 @@ export default function BestOfTheMonth() {
                   />
                 ) : (
                   <span className="text-2xl font-bold text-[#fcb800]">
-                    {label(category._id).charAt(0)}
+                    {topCategoryLabel(category).charAt(0)}
                   </span>
                 )}
               </div>
               <div className="text-sm sm:text-base font-bold text-[#333] text-center group-hover:text-[#b8860b] transition-colors">
-                {label(category._id)}
+                {topCategoryLabel(category)}
               </div>
               <div className="text-xs text-[#999]">
                 {category.productCount.toLocaleString("fa-IR")} کالا

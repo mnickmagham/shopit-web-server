@@ -30,6 +30,34 @@ export default async function getTopCategories(req: Request, res: Response) {
       },
       { $sort: { soldTotal: -1, productCount: -1, _id: 1 } },
       { $limit: limit },
+      // Join the Category directory so the response can carry the Persian
+      // display name. leftJoin semantics: a category missing from the
+      // directory (never seeded) still surfaces with nameFa: null — the
+      // frontend falls back to the English name in that case.
+      // Case-insensitive match: category strings have drifted in casing
+      // before ("Electronics" vs "electronics"), so the join compares
+      // lowercased values rather than byte-exact ones. $limit: 1 inside
+      // the pipeline is the belt-and-braces guard: even if a duplicate
+      // row ever slips into the directory, one category can only ever
+      // match once — no double-printed menu entries.
+      {
+        $lookup: {
+          from: "categories",
+          let: { categoryName: "$_id" },
+          pipeline: [
+            {
+              $match: {
+                $expr: {
+                  $eq: [{ $toLower: "$name" }, { $toLower: "$$categoryName" }],
+                },
+              },
+            },
+            { $limit: 1 },
+          ],
+          as: "categoryInfo",
+        },
+      },
+      { $unwind: { path: "$categoryInfo", preserveNullAndEmptyArrays: true } },
       {
         $project: {
           _id: 1,
@@ -37,6 +65,7 @@ export default async function getTopCategories(req: Request, res: Response) {
           soldTotal: 1,
           picture: 1,
           sampleProductId: 1,
+          nameFa: "$categoryInfo.nameFa",
         },
       },
     ]);

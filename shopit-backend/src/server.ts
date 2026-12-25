@@ -41,6 +41,7 @@ import getTopSellers from "./controllers/topSellersController";
 import getHotOffers from "./controllers/hotOffersController";
 import getTopCategories from "./controllers/topCategoriesController";
 import { decayExpiredSales, seedDemoSales } from "./utils/saleTracker";
+import { seedCategories } from "./utils/seedCategories";
 
 dotenv.config();
 
@@ -78,6 +79,14 @@ decayExpiredSales()
     if (seeded > 0) console.log(`[saleTracker] seeded demo sales for ${seeded} products`);
   })
   .catch((err) => console.error("[saleTracker] boot maintenance failed:", err));
+
+// Category directory (English key → Persian display name) seeded on boot.
+// Idempotent upserts — existing rows are never touched.
+seedCategories()
+  .then((seeded) => {
+    if (seeded > 0) console.log(`[seedCategories] upserted ${seeded} categories`);
+  })
+  .catch((err) => console.error("[seedCategories] boot seeding failed:", err));
 
 // Define API routes
 app.get("/api/test", (req, res) => {

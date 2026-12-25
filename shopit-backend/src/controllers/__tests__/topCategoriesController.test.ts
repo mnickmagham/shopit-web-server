@@ -20,6 +20,16 @@ const getTopCategories = topCategories.default;
 const pipeline = (): unknown[] =>
   (ProductAggregate.mock.calls[0] as unknown[])[0] as unknown[];
 
+// The $lookup stage joins the Category directory (English key → Persian
+// display name); the lookup runs against the "categories" collection.
+const lookupStage = () =>
+  pipeline().find(
+    (stage) =>
+      typeof stage === "object" &&
+      stage !== null &&
+      "$lookup" in (stage as Record<string, unknown>)
+  );
+
 // One aggregated category row as Mongo would return it.
 const categoryRow = (name: string, count: number, sold: number) => ({
   _id: name,
@@ -96,5 +106,21 @@ describe("getTopCategories", () => {
     const res = makeRes();
     await getTopCategories(makeReq({}), res as unknown as Response);
     expect(res.status).toHaveBeenCalledWith(500);
+  });
+
+  it("joins the Category directory case-insensitively to carry Persian names", async () => {
+    const res = makeRes();
+    await getTopCategories(makeReq({}), res as unknown as Response);
+    const lookup = lookupStage() as
+      | { $lookup: { from: string; let: Record<string, string>; pipeline: unknown[] } }
+      | undefined;
+    expect(lookup).toBeDefined();
+    expect(lookup!.$lookup.from).toBe("categories");
+    // The join matches lowercased names on both sides.
+    expect(lookup!.$lookup.let).toEqual({ categoryName: "$_id" });
+    const match = lookup!.$lookup.pipeline[0] as {
+      $match: { $expr: { $eq: unknown[] } };
+    };
+    expect(match.$match.$expr.$eq).toHaveLength(2);
   });
 });

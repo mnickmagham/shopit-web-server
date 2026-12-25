@@ -10,11 +10,11 @@ Page-by-page review of the frontend (`shopit/app/`). Work through one page at a 
 
 ## `/` — `shopit/app/page.tsx` (home)
 
-- [ ] 1. Check whole page and find problems
-- [ ] 2. Retouch UI
-- [ ] 3. Fix all problems
-- [ ] 4. Make sure everything works
-- [ ] 5. Final check
+- [*] 1. Check whole page and find problems
+- [*] 2. Retouch UI
+- [*] 3. Fix all problems
+- [*] 4. Make sure everything works
+- [*] 5. Final check
 
 ## `/products` — `shopit/app/products/page.tsx` (listing)
 

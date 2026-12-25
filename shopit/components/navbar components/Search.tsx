@@ -1,69 +1,67 @@
 "use client";
-import {
-  setPage,
-  setLimit,
-  setCategory,
-  setSearch,
-} from "@/store/productsList";
-import { useState } from "react";
-import { useDispatch } from "react-redux";
-import { useRouter } from "next/navigation";
+import { setPage, setSearch } from "@/store/productsList";
+import { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { useRouter, usePathname } from "next/navigation";
+
+// Navbar search. One truth for the query: Redux holds it, the input
+// rehydrates from it, and submitting writes ?search= to the products URL
+// so refresh/share/back all restore the search (UrlCategorySeed reads it
+// on mount). The category filter is deliberately NOT touched — search and
+// category are orthogonal axes; combining them is a feature, not a bug.
+//
+// Styled like the landing page's fields: pill input on the gold navbar,
+// dark round submit button, gold focus ring.
 export default function Search() {
   const dispatch = useDispatch();
   const router = useRouter();
+  const pathname = usePathname();
+  // The active query from Redux — the input reflects what the products
+  // page is actually filtering by, not a local ghost.
+  const activeSearch = useSelector(
+    (state: any) => state.productsList.search
+  );
   const [searchValue, setSearchValue] = useState("");
-  return (
-    <div className="flex items-center h-8 sm:h-12 w-full justify-center">
-      <button
-        className="bg-black text-white px-4 py-1 rounded-l-md h-full"
-        onClick={() => {
-          dispatch(setPage(1));
-          dispatch(setLimit(10));
-          dispatch(setCategory(""));
 
-          dispatch(setSearch(searchValue));
-          router.push("/products");
-        }}
+  // Rehydrate when arriving on a page where Redux already holds a query
+  // (e.g. navigating back from /products).
+  useEffect(() => {
+    setSearchValue(activeSearch || "");
+  }, [activeSearch, pathname]);
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const query = searchValue.trim();
+    // Empty search is a no-op — don't stomp the current filter state with
+    // a pointless navigation.
+    if (!query) return;
+    dispatch(setSearch(query));
+    dispatch(setPage(1));
+    router.push(`/products?search=${encodeURIComponent(query)}`);
+  };
+
+  return (
+    <form
+      role="search"
+      onSubmit={submit}
+      className="flex items-center w-full"
+      dir="rtl"
+    >
+      <input
+        type="search"
+        aria-label="جستجوی محصولات"
+        placeholder="جستجو..."
+        value={searchValue}
+        onChange={(e) => setSearchValue(e.target.value)}
+        className="w-full h-9 sm:h-10 rounded-full border border-black/15 bg-white px-4 text-sm text-black placeholder:text-gray-500 outline-none focus:border-[#111] focus:ring-2 focus:ring-[#111]/20 transition-colors"
+      />
+      <button
+        type="submit"
+        aria-label="جستجو"
+        className="shrink-0 -mr-8 h-9 sm:h-10 px-4 rounded-full bg-[#111] text-white text-sm font-bold hover:bg-black transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/50"
       >
         جستجو
       </button>
-
-      <input
-        type="search"
-        placeholder="جستجو..."
-        className="border-none outline-none p-2 h-full text-black placeholder:text-gray-500 w-full rounded-r-md xl:rounded-none"
-        dir="rtl"
-        value={searchValue}
-        onChange={(e) => {
-          setSearchValue(e.target.value);
-        }}
-      />
-      <select
-        className="hidden xl:block bg-black text-white h-full  p-2 rounded-r-md w-20"
-        dir="rtl"
-      >
-        <option value="default" className="">
-          همه
-        </option>
-        <option value="1" className="text-right">
-          لوازم الکتریکی
-        </option>
-        <option value="2" className="text-right">
-          مد و پوشاک
-        </option>
-        <option value="3" className="text-right">
-          خانه و آشپزخانه
-        </option>
-        <option value="4" className="text-right">
-          زیبایی و سلامت
-        </option>
-        <option value="8" className="text-right">
-          ساعت و جواهرات
-        </option>
-        <option value="9" className="text-right">
-          کامپیوتر و تکنولوژی
-        </option>
-      </select>
-    </div>
+    </form>
   );
 }

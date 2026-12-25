@@ -8,8 +8,8 @@ import Logo from "./navbar components/Logo";
 
 export default function Navbar() {
   return (
-    <div className="bg-[#fcb800] w-full sti      cky top-0 z-50">
-      <div className="w-full px-2 grid grid-cols-2 sm:grid-cols-6 grid-rows-2 sm:grid-rows-1 sm:w-4/5 mx-auto h-fit p-2">
+    <div className="bg-gradient-to-br from-[#e8a000] via-[#fcb800] to-[#ffd23e] w-full sticky top-0 z-50 shadow-sm">
+      <div className="w-full px-2 grid grid-cols-2 sm:grid-cols-6 grid-rows-2 sm:grid-rows-1 gap-y-3 sm:gap-y-0 sm:w-4/5 mx-auto h-fit p-2">
         <div className="col-span-1 sm:col-span-2 row-span-1  flex gap-6 justify-self-start items-center mx-auto ">
           <ProfileBtn />
           <CartBtn />
