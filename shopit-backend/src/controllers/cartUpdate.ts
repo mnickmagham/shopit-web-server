@@ -64,7 +64,10 @@ export async function cartUpdate(req: Request, res: Response) {
 }
 
 // Mounted behind requireAuth. Replaces the user's cart with the client's
-// local cart after login (guest -> authenticated merge).
+// local cart after login (guest -> authenticated merge). The client builds
+// the incoming array by concatenating the guest cart with the account cart
+// WITHOUT deduplicating (SignInForm), so the same productId can arrive
+// twice: collapse those into one line per product before storing.
 export const newCart = async (req: Request, res: Response) => {
   const { cart } = req.body;
   if (!Array.isArray(cart)) {
@@ -92,7 +95,20 @@ export const newCart = async (req: Request, res: Response) => {
     if (!user) {
       return res.status(404).json({ message: "User not found" });
     }
-    user.cart = cart;
+    // One line per productId, quantities summed, order of first appearance.
+    // The sum can exceed MAX_QUANTITY (99 + 99); the same ceiling the
+    // stepper enforces applies here, and a zero/negative line is dropped.
+    const merged = new Map<string, number>();
+    for (const item of cart) {
+      merged.set(
+        item.productId,
+        (merged.get(item.productId) ?? 0) + item.quantity
+      );
+    }
+    user.cart = Array.from(merged, ([productId, quantity]) => ({
+      productId,
+      quantity: Math.min(quantity, MAX_QUANTITY),
+    })).filter((item) => item.quantity > 0);
     await user.save();
     return res.status(200).json({ cart: user.cart });
   } catch (error) {

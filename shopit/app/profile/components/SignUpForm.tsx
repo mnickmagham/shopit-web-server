@@ -5,13 +5,13 @@ import { useState } from "react";
 import { useDispatch } from "react-redux";
 import { useSelector } from "react-redux";
 import { handleSignup } from "../tools/handleSignup";
-import { setUser } from "@/store/user";
+import { setCart, setUser } from "@/store/user";
 import Cookies from "js-cookie";
 import EyeIcon from "@/svg/eye.svg";
 import Image from "next/image";
 import LoadingSvg from "@/svg/loading.svg";
 import { setWishlist } from "@/store/wishlist";
-import { mergeWishlistToDb } from "../tools/mergeWishlistToDb";
+import { resolveLocalMerge } from "../tools/resolveLocalMerge";
 export const SignUpForm = () => {
   const [email, setEmail] = useState<string>("");
   const [password, setPassword] = useState<string>("");
@@ -22,9 +22,14 @@ export const SignUpForm = () => {
   const success = useSelector((state: any) => state.ui.success);
   const error = useSelector((state: any) => state.ui.error);
   const localWishlist = useSelector((state: any) => state.wishlist.wishlist);
+  const localCart = useSelector((state: any) => state.user.cart);
 
   const handleSignUp = async () => {
     setIsLoading(true);
+    // Snapshot the local sides BEFORE setUser: the server user replaces the
+    // whole Redux state, and with it the guest cart/wishlist we must merge.
+    const guestCart = Array.isArray(localCart) ? [...localCart] : [];
+    const guestWishlist = Array.isArray(localWishlist) ? [...localWishlist] : [];
     const res: any = await handleSignup(email, password);
     if (res.error) {
       dispatch(setError(res.error));
@@ -41,7 +46,15 @@ export const SignUpForm = () => {
     await promise;
     dispatch(setUser(res));
     dispatch(setIsLoggedIn(true));
-    await mergeWishlistToDb(res.token, localWishlist);
+    // Signup creates a NEW account — its cart and wishlist are empty by
+    // definition, so there is nothing to ask about: move both guest sides
+    // over silently (the user's rule). resolveLocalMerge with an empty
+    // accountCart is exactly "push the guest sides to the server".
+    // The merged cart is the FINAL state — do NOT re-dispatch res.cart here:
+    // the new account's cart is [] and would wipe the merge we just did.
+    const merged = await resolveLocalMerge(guestCart, guestWishlist, []);
+    if (!("error" in merged)) dispatch(setCart(merged.cart));
+    dispatch(setWishlist([]));
     setIsLoading(false);
   };
 

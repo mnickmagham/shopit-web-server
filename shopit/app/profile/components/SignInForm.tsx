@@ -8,16 +8,29 @@ import { useSelector } from "react-redux";
 import Cookies from "js-cookie";
 import EyeIcon from "@/svg/eye.svg";
 import Image from "next/image";
-import { handleUpdateCart } from "../tools/handleUpdateCart";
 import { setIsLoggedIn } from "@/store/ui";
 import { setWishlist } from "@/store/wishlist";
-import { mergeWishlistToDb } from "../tools/mergeWishlistToDb";
+import { handleGetWishlist } from "@/app/wishlist/tools/handleWishlistRequests";
 
-export const SignInForm = () => {
+export interface PendingMerge {
+  accountCart: { productId: string; quantity: number }[];
+  accountWishlist: string[];
+  localCart: { productId: string; quantity: number }[];
+  localWishlist: string[];
+}
+
+export const SignInForm = ({
+  onPendingMerge,
+}: {
+  onPendingMerge: (merge: PendingMerge) => void;
+}) => {
   const [email, setEmail] = useState<string>("");
   const [password, setPassword] = useState<string>("");
   const [showPassword, setShowPassword] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(false);
+  // The dialog itself is rendered by the profile page — this component
+  // unmounts the instant setUser flips the page to ProfileInfo, so a dialog
+  // living here would never be seen. The page shows MergePrompt instead.
   const dispatch = useDispatch();
   const error = useSelector((state: any) => state.ui.error);
   const cart = useSelector((state: any) => state.user.cart);
@@ -33,33 +46,44 @@ export const SignInForm = () => {
     }
     Cookies.set("session", res.token, { expires: 24 });
     dispatch(setError(""));
-    dispatch(setUser(res));
-    dispatch(setIsLoggedIn(true));
-    await mergeWishlistToDb(res.token, localWishlist);
-    const newCart: {
-      _id: string;
-      productId: string;
-      quantity: number;
-    }[] = [
-      ...oldCart.map((item: any) => {
-        return {
-          _id: res.user._id,
-          productId: item.productId,
-          quantity: item.quantity,
-        };
-      }),
-      ...(res.user.cart ? res.user.cart : []),
-    ];
-    if (oldCart.length > 0) {
-      const res = await handleUpdateCart(newCart);
-      console.log("newCart", res);
-      dispatch(setCart(res.cart));
+    // handleSignin returns the RAW server response { user, token } — the
+    // cart lives INSIDE user. (handleSession/handleSignup flatten it; this
+    // one doesn't — the asymmetry is what caused the undefined.length crash.)
+    const accountCart = (res.user?.cart ?? []) as { productId: string; quantity: number }[];
+    // Snapshot the local sides BEFORE setUser wipes them: the server user
+    // replaces the whole Redux state, guest cart and wishlist included.
+    const guestCart = Array.isArray(oldCart) ? [...oldCart] : [];
+    const guestWishlist = Array.isArray(localWishlist) ? [...localWishlist] : [];
+    // Nothing local to ask about: keep the old silent path exactly as before.
+    if (guestCart.length === 0 && guestWishlist.length === 0) {
+      dispatch(setUser(res));
+      dispatch(setIsLoggedIn(true));
+      dispatch(setWishlist([]));
+      dispatch(setCart(accountCart));
       setIsLoading(false);
       return;
     }
-    dispatch(setCart(res.user.cart));
+    // Something local: fetch the account wishlist for the dialog's comparison
+    // lists. A failed fetch must not block the login — show the dialog with
+    // an empty account wishlist side rather than stranding the user.
+    let accountWishlist: string[] = [];
+    const wl: any = await handleGetWishlist(res.token);
+    if (!("error" in wl)) {
+      accountWishlist = wl.products.map((p: any) => p._id);
+    }
+    // Hand the merge data to the page BEFORE setUser: the page renders
+    // MergePrompt for as long as pendingMerge is set, and the dialog is
+    // dismissed from THERE — not from this form, which unmounts the moment
+    // the page flips to ProfileInfo.
+    onPendingMerge({
+      accountCart,
+      accountWishlist,
+      localCart: guestCart,
+      localWishlist: guestWishlist,
+    });
+    dispatch(setUser(res));
+    dispatch(setIsLoggedIn(true));
     setIsLoading(false);
-    // router.push("/");
   };
   return (
     <div>

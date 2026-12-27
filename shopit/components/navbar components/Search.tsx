@@ -24,17 +24,27 @@ export default function Search() {
   const [searchValue, setSearchValue] = useState("");
 
   // Rehydrate when arriving on a page where Redux already holds a query
-  // (e.g. navigating back from /products).
+  // (e.g. navigating back from /products). The URL is the final arbiter:
+  // if the current page carries ?search=, THAT wins over stale Redux.
   useEffect(() => {
-    setSearchValue(activeSearch || "");
+    const urlSearch = new URLSearchParams(window.location.search).get("search");
+    setSearchValue(urlSearch ?? activeSearch ?? "");
   }, [activeSearch, pathname]);
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     const query = searchValue.trim();
-    // Empty search is a no-op — don't stomp the current filter state with
-    // a pointless navigation.
-    if (!query) return;
+    if (!query) {
+      // An empty submit is now an explicit CLEAR: wipe the query from
+      // Redux and strip ?search= from the URL. Previously this was a
+      // no-op, which is why the old word clung to the input forever.
+      if (!activeSearch && !searchValue) return; // truly nothing to clear
+      setSearchValue("");
+      dispatch(setSearch(""));
+      dispatch(setPage(1));
+      router.push("/products");
+      return;
+    }
     dispatch(setSearch(query));
     dispatch(setPage(1));
     router.push(`/products?search=${encodeURIComponent(query)}`);

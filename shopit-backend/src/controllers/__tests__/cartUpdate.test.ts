@@ -88,7 +88,7 @@ jest.mock("../../middleware/auth", () => ({
   }),
 }));
 
-import { cartUpdate, newCart } from "../cartUpdate";
+import { cartUpdate, newCart, MAX_QUANTITY } from "../cartUpdate";
 
 function makeRes() {
   const json = jest.fn().mockReturnThis();
@@ -247,5 +247,54 @@ describe("newCart", () => {
       res as unknown as Response
     );
     expect(res.status).toHaveBeenCalledWith(200);
+  });
+
+  // Login merge: the client concatenates the guest cart with the account cart
+  // without deduplicating (SignInForm builds [...guest, ...account]), so the
+  // same productId can arrive twice. The server is the authority — the stored
+  // cart must never hold two lines for one product.
+  it("merges duplicate productIds into one line with summed quantity", async () => {
+    cartUsers[0].cart = [{ productId: "p1", quantity: 2 }];
+    const res = makeRes();
+    await newCart(
+      makeReq(authPayload, {
+        cart: [
+          { productId: "p1", quantity: 2 },
+          { productId: "p1", quantity: 2 },
+        ],
+      }) as Request,
+      res as unknown as Response
+    );
+    expect(res.status).toHaveBeenCalledWith(200);
+    expect(cartUsers[0].cart).toEqual([{ productId: "p1", quantity: 4 }]);
+    const payload = res.json.mock.calls[0][0];
+    expect(payload.cart).toEqual([{ productId: "p1", quantity: 4 }]);
+  });
+
+  it("caps a merged line at MAX_QUANTITY instead of storing an illegal quantity", async () => {
+    const res = makeRes();
+    await newCart(
+      makeReq(authPayload, {
+        cart: [
+          { productId: "p1", quantity: 99 },
+          { productId: "p1", quantity: 99 },
+        ],
+      }) as Request,
+      res as unknown as Response
+    );
+    expect(res.status).toHaveBeenCalledWith(200);
+    expect(cartUsers[0].cart).toEqual([
+      { productId: "p1", quantity: MAX_QUANTITY },
+    ]);
+  });
+
+  it("drops a line whose quantity would be zero", async () => {
+    const res = makeRes();
+    await newCart(
+      makeReq(authPayload, { cart: [{ productId: "p1", quantity: 0 }] }) as Request,
+      res as unknown as Response
+    );
+    expect(res.status).toHaveBeenCalledWith(200);
+    expect(cartUsers[0].cart).toEqual([]);
   });
 });

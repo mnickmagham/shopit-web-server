@@ -24,10 +24,12 @@ export function UrlCategorySeed() {
       seeded = true;
     }
     const search = searchParams?.get("search");
-    if (search) {
-      dispatch(setSearch(search));
-      seeded = true;
-    }
+    // The URL is the truth: a visit WITHOUT ?search= must CLEAR a stale
+    // query, not leave the previous word frozen in Redux (and in the
+    // navbar input, which rehydrates from it). Without this branch the
+    // search term was immortal — it survived navigation forever.
+    dispatch(setSearch(search ?? ""));
+    if (search) seeded = true;
     const sort = searchParams?.get("sort");
     if (sort) {
       dispatch(setSorting(sort));
