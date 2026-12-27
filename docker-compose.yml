@@ -17,8 +17,15 @@ services:
     container_name: shopit-backend
     ports:
       - "5000:5000"
+    # The committed .env.example always loads FIRST as the baseline of
+    # dev-only defaults. The real .env (developer machines) loads SECOND
+    # and overrides it key-by-key. required: false on the real .env stops
+    # compose from erroring when it doesn't exist (fresh clones).
     env_file:
-      - ./shopit-backend/.env
+      - path: ./shopit-backend/.env.example
+        required: true
+      - path: ./shopit-backend/.env
+        required: false
     environment:
       - MONGO_URI=mongodb://mongodb:27017/shopit
       - NODE_ENV=development
